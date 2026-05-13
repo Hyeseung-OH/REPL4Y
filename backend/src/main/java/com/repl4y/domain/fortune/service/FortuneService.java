@@ -47,7 +47,7 @@ public class FortuneService {
             if (cachedJson != null) {
                 long elapsed = System.currentTimeMillis() - startTime;
                 log.info("Redis 캐시 히트. elapsed={}ms, birthDate={}", elapsed, request.getUser().getBirthDate());
-                return FortuneResponse.of(deserialize(cachedJson), "REDIS");
+                return withCacheSource(deserialize(cachedJson), "REDIS");
             }
         } catch (Exception e) {
             log.warn("Redis 조회 실패. DB 조회로 fallback. cacheKey={}", cacheKey, e);
@@ -63,7 +63,7 @@ public class FortuneService {
             // DB 히트 시 Redis 재적재
             reloadToRedis(cacheKey, resultJson);
 
-            return FortuneResponse.of(deserialize(resultJson), "DB");
+            return withCacheSource(deserialize(resultJson), "DB");
         }
 
         // 3. 이미 분석이 진행 중인지 확인
@@ -91,11 +91,21 @@ public class FortuneService {
         }
     }
 
-    private FortuneResult deserialize(String json) {
+    private FortuneResponse withCacheSource(FortuneResponse response, String cacheSource) {
+        return FortuneResponse.builder()
+                .result(response.getResult())
+                .cacheSource(cacheSource)
+                .hash(response.getHash())
+                .track(response.getTrack())
+                .videoUrl(response.getVideoUrl())
+                .build();
+    }
+
+    private FortuneResponse deserialize(String json) {
         try {
-            return objectMapper.readValue(json, FortuneResult.class);
+            return objectMapper.readValue(json, FortuneResponse.class);
         } catch (Exception e) {
-            log.error("FortuneResult 역직렬화 실패. json={}", json, e);
+            log.error("FortuneResponse 역직렬화 실패. json={}", json, e);
             throw new BusinessException(ErrorCode.INTERNAL_ERROR);
         }
     }

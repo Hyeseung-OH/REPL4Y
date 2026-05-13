@@ -16,11 +16,15 @@ public class FortuneResponse {
     private FortuneResult result;
     private String cacheSource;
     private String hash;
+    private String track;     // "아티스트 - 곡제목"
+    private String videoUrl;  // YouTube URL
 
-    public static FortuneResponse of(FortuneResult result, String cacheSource) {
+    public static FortuneResponse of(FortuneResult result, String cacheSource, String track, String videoUrl) {
         return FortuneResponse.builder()
                 .result(result)
                 .cacheSource(cacheSource)
+                .track(track)
+                .videoUrl(videoUrl)
                 .build();
     }
 
