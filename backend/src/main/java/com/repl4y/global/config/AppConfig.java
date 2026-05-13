@@ -18,6 +18,8 @@ import java.util.concurrent.Executor;
 public class AppConfig {
 
     private final ClaudeConfig claudeConfig;
+    private final LastFmConfig lastFmConfig;
+    private final YoutubeConfig youtubeConfig;
 
     // Claude API 호출 전용 RestClient
     @Bean
@@ -37,14 +39,55 @@ public class AppConfig {
         return RestClient.builder()
                 .requestFactory(factory)
                 .baseUrl(claudeConfig.getBaseUrl())
-                // Claude API 인증 헤더: 모든 요청에 공통 적용
                 .defaultHeader("x-api-key", claudeConfig.getKey())
-                // 요청/응답 타입 지정
                 .defaultHeader("Content-Type", "application/json")
                 .defaultHeader("Accept", "application/json")
-                // Anthropic API 버전
                 .defaultHeader("anthropic-version", "2023-06-01")
                 .defaultHeader("anthropic-beta", "prompt-caching-2024-07-31")
+                .build();
+    }
+
+    // Last.fm API 호출 전용 RestClient
+    @Bean
+    public RestClient lastFmRestClient() {
+        RequestConfig requestConfig = RequestConfig.custom()
+                .setConnectionRequestTimeout(Timeout.ofSeconds(5))
+                .setConnectionRequestTimeout(Timeout.ofSeconds(10))
+                .build();
+
+        var httpClient = HttpClients.custom()
+                .setDefaultRequestConfig(requestConfig)
+                .build();
+
+        HttpComponentsClientHttpRequestFactory factory =
+                new HttpComponentsClientHttpRequestFactory(httpClient);
+
+        return RestClient.builder()
+                .requestFactory(factory)
+                .baseUrl(lastFmConfig.getBaseUrl())
+                .defaultHeader("Accept", "application/json")
+                .build();
+    }
+
+    // YouTube Data API 호출 전용 RestClient
+    @Bean
+    public RestClient youTubeRestClient() {
+        RequestConfig requestConfig = RequestConfig.custom()
+                .setConnectTimeout(Timeout.ofSeconds(5))
+                .setResponseTimeout(Timeout.ofSeconds(10))
+                .build();
+
+        var httpClient = HttpClients.custom()
+                .setDefaultRequestConfig(requestConfig)
+                .build();
+
+        HttpComponentsClientHttpRequestFactory factory =
+                new HttpComponentsClientHttpRequestFactory(httpClient);
+
+        return RestClient.builder()
+                .requestFactory(factory)
+                .baseUrl(youtubeConfig.getBaseUrl())
+                .defaultHeader("Accept", "application/json")
                 .build();
     }
 

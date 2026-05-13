@@ -49,7 +49,7 @@ public class PromptBuilder {
 
     // 시스템 프롬프트 반환
     public String getSystemPrompt() {
-        return systemPrompt;
+        return systemPrompt.replace("\\n", "\n");
     }
 
     // SHA256 해시 키 생성
