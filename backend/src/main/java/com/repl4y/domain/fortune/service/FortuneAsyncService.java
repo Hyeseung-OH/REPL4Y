@@ -53,6 +53,7 @@ public class FortuneAsyncService {
             // Last.fm 곡 검색
             String track = null;
             String videoUrl = null;
+            String videoId = null;
             if (result.getMusic() != null) {
                 track = lastFmService.pickRandomTrack(
                         result.getMusic().getMoodEn(),
@@ -62,12 +63,14 @@ public class FortuneAsyncService {
 
             // YouTube 영상 검색 — 실패해도 나머지 결과는 정상 반환
             try {
-                videoUrl = youTubeService.getVideoUrl(track);
+                YouTubeService.VideoResult videoResult = youTubeService.getVideo(track);
+                videoUrl = videoResult != null ? videoResult.getVideoUrl() : null;
+                videoId  = videoResult != null ? videoResult.getVideoId()  : null;
             } catch (Exception e) {
                 log.warn("YouTube 검색 실패. track={}, error={}", track, e.getMessage());
             }
 
-            FortuneResponse response = FortuneResponse.of(result, "CLAUDE", track, videoUrl);
+            FortuneResponse response = FortuneResponse.of(result, "CLAUDE", track, videoUrl, videoId);
             String resultJson = serialize(response);
 
             // DB 저장

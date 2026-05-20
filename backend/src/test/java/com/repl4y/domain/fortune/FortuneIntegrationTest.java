@@ -73,17 +73,19 @@ class FortuneIntegrationTest {
     @Test
     @DisplayName("YouTube - 곡명으로 영상 URL 조회")
     void youtube_getVideoUrl_success() {
-        String url = youTubeService.getVideoUrl("Radiohead - Creep");
-        log.info("YouTube URL: {}", url);
-        assertThat(url).isNotNull();
-        assertThat(url).startsWith("https://www.youtube.com/watch?v=");
+        YouTubeService.VideoResult result = youTubeService.getVideo("Radiohead - Creep");
+        log.info("YouTube URL: {}", result != null ? result.getVideoUrl() : null);
+        log.info("YouTube videoId: {}", result != null ? result.getVideoId() : null);
+        assertThat(result).isNotNull();
+        assertThat(result.getVideoUrl()).startsWith("https://www.youtube.com/watch?v=");
+        assertThat(result.getVideoId()).isNotBlank();
     }
 
     @Test
     @DisplayName("YouTube - track null 입력 시 null 반환")
     void youtube_getVideoUrl_nullInput() {
-        String url = youTubeService.getVideoUrl(null);
-        assertThat(url).isNull();
+        YouTubeService.VideoResult result = youTubeService.getVideo(null);
+        assertThat(result).isNull();
     }
 
     // ──────────────────────────────────────────────
@@ -99,12 +101,12 @@ class FortuneIntegrationTest {
         log.info("Last.fm 곡: {}", track);
         assertThat(track).isNotNull();
 
-        String url = youTubeService.getVideoUrl(track);
-        log.info("YouTube URL: {}", url);
-        // YouTube는 실패 가능성 있으므로 null 허용
-        // URL이 있으면 형식만 검증
-        if (url != null) {
-            assertThat(url).startsWith("https://www.youtube.com/watch?v=");
+        YouTubeService.VideoResult result = youTubeService.getVideo(track);
+        log.info("YouTube URL: {}", result != null ? result.getVideoUrl() : null);
+        log.info("YouTube videoId: {}", result != null ? result.getVideoId() : null);
+        if (result != null) {
+            assertThat(result.getVideoUrl()).startsWith("https://www.youtube.com/watch?v=");
+            assertThat(result.getVideoId()).isNotBlank();
         }
     }
 
@@ -150,6 +152,7 @@ class FortuneIntegrationTest {
         assertThat(result.getResult().getMusic()).isNotNull();
         assertThat(result.getResult().getMusic().getMoodEn()).isNotEmpty();
         assertThat(result.getResult().getMusic().getGenreEn()).isNotEmpty();
+        assertThat(result.getVideoId()).isNotBlank();
 
         // 응답 전체 출력
         log.info("전체 응답:\n{}", objectMapper.writerWithDefaultPrettyPrinter()
@@ -173,6 +176,7 @@ class FortuneIntegrationTest {
         assertThat(second.getCacheSource()).isEqualTo("REDIS");
         assertThat(second.getTrack()).isNotNull();
         assertThat(second.getVideoUrl()).isNotNull();
+        assertThat(second.getVideoId()).isNotNull();
     }
 
     // ──────────────────────────────────────────────
