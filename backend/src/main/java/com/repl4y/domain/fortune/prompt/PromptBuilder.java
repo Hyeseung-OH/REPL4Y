@@ -15,6 +15,9 @@ public class PromptBuilder {
     @Value("${fortune.prompt.system}")
     private String systemPrompt;
 
+    @Value("${fortune.cache.salt}")
+    private String cacheSalt;
+
     // 유저 프롬프트 조립
     public String buildUserPrompt(FortuneRequest request) {
         FortuneRequest.UserInfo user = request.getUser();
@@ -59,7 +62,8 @@ public class PromptBuilder {
                 + "|" + user.getBirthMinute()
                 + "|" + user.getGender()
                 + "|" + user.getBirthPlace().getLatitude()
-                + "|" + user.getBirthPlace().getLongitude();
+                + "|" + user.getBirthPlace().getLongitude()
+                + "|" + cacheSalt;;
 
         return "fortune:" + HashUtil.sha256(raw);
     }

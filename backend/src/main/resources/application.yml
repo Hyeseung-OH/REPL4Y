@@ -59,6 +59,7 @@ rate-limit:
 fortune:
   cache:
     ttl-hours: 24
+    salt: ${FORTUNE_CACHE_SALT}
   prompt:
     system: ${FORTUNE_SYSTEM_PROMPT}
 
