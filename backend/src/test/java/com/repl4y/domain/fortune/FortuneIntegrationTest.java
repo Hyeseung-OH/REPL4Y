@@ -1,7 +1,6 @@
 package com.repl4y.domain.fortune;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.repl4y.domain.fortune.dto.request.AstroData;
 import com.repl4y.domain.fortune.dto.request.FortuneRequest;
 import com.repl4y.domain.fortune.dto.response.FortuneResponse;
 import com.repl4y.domain.fortune.service.FortuneAsyncService;

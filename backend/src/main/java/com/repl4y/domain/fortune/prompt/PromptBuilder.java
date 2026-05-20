@@ -1,6 +1,5 @@
 package com.repl4y.domain.fortune.prompt;
 
-import com.repl4y.domain.fortune.dto.request.AstroData;
 import com.repl4y.domain.fortune.dto.request.FortuneRequest;
 import com.repl4y.global.util.HashUtil;
 import org.springframework.beans.factory.annotation.Value;
@@ -19,7 +18,7 @@ public class PromptBuilder {
     // 유저 프롬프트 조립
     public String buildUserPrompt(FortuneRequest request) {
         FortuneRequest.UserInfo user = request.getUser();
-        AstroData astro = request.getAstroData();
+        FortuneRequest.AstroData astro = request.getAstroData();
         int currentYear = Year.now().getValue();
 
         return """
