@@ -1,5 +1,6 @@
 package com.repl4y.domain.fortune.sse;
 
+import com.repl4y.domain.fortune.dto.response.FortuneResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -34,7 +35,7 @@ public class FortuneEmitterRegistry {
             if (cachedJson != null) {
                 log.info("SSE 연결 시점에 이미 분석 완료. 즉시 push. hash={}", hash);
                 SseEmitter immediateEmitter = new SseEmitter(SSE_TIMEOUT_MS);
-                Object result = objectMapper.readValue(cachedJson, Object.class);
+                FortuneResponse result = objectMapper.readValue(cachedJson, FortuneResponse.class);
                 immediateEmitter.onCompletion(() -> {});
                 CompletableFuture.runAsync(() -> {
                     try {
