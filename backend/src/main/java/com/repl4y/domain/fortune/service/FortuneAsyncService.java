@@ -12,13 +12,11 @@ import com.repl4y.domain.lastfm.service.LastFmService;
 import com.repl4y.domain.youtube.service.YouTubeService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.concurrent.TimeUnit;
 
 @Slf4j
 @Service
@@ -35,9 +33,7 @@ public class FortuneAsyncService {
     private final FortuneEmitterRegistry emitterRegistry;
     private final LastFmService lastFmService;
     private final YouTubeService youTubeService;
-
-    @Value("${fortune.cache.ttl-hours}")
-    private long cacheTtlHours;
+    private final FortuneCacheService fortuneCacheService;
 
     // Claude API 호출 + 저장 + SSE push
     @Async("fortuneTaskExecutor")
@@ -85,7 +81,7 @@ public class FortuneAsyncService {
             }
 
             // Redis 적재
-            reloadToRedis(cacheKey, resultJson);
+            fortuneCacheService.reloadToRedis(cacheKey, resultJson);
 
             long elapsed = System.currentTimeMillis() - startTime;
             log.info("비동기 분석 완료. elapsed={}ms, birthDate={}", elapsed, request.getUser().getBirthDate());
@@ -98,14 +94,6 @@ public class FortuneAsyncService {
 
         } finally {
             try { redisTemplate.delete(pendingKey); } catch (Exception ignored) {}
-        }
-    }
-
-    public void reloadToRedis(String cacheKey, String resultJson) {
-        try {
-            redisTemplate.opsForValue().set(cacheKey, resultJson, cacheTtlHours, TimeUnit.HOURS);
-        } catch (Exception e) {
-            log.warn("Redis 적재 실패. 서비스 정상 동작. cacheKey={}", cacheKey, e);
         }
     }
 
