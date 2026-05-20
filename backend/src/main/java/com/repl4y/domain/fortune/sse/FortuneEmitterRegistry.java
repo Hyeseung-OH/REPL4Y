@@ -2,12 +2,15 @@ package com.repl4y.domain.fortune.sse;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Executor;
 
 @Slf4j
 @Component
@@ -16,6 +19,9 @@ public class FortuneEmitterRegistry {
 
     // 클로드 최대 응답 시간 넉넉히 130초
     private static final long SSE_TIMEOUT_MS = 130_000L;
+
+    @Qualifier("fortuneTaskExecutor")
+    private final Executor fortuneTaskExecutor;
 
     private final ConcurrentHashMap<String, SseEmitter> emitters = new ConcurrentHashMap<>();
     private final StringRedisTemplate redisTemplate;
@@ -30,7 +36,7 @@ public class FortuneEmitterRegistry {
                 SseEmitter immediateEmitter = new SseEmitter(SSE_TIMEOUT_MS);
                 Object result = objectMapper.readValue(cachedJson, Object.class);
                 immediateEmitter.onCompletion(() -> {});
-                new Thread(() -> {
+                CompletableFuture.runAsync(() -> {
                     try {
                         immediateEmitter.send(SseEmitter.event().name("result").data(result));
                         immediateEmitter.complete();
@@ -38,7 +44,7 @@ public class FortuneEmitterRegistry {
                         log.warn("즉시 push 실패. hash={}", hash, e);
                         immediateEmitter.completeWithError(e);
                     }
-                }).start();
+                }, fortuneTaskExecutor);
                 return immediateEmitter;
             }
         } catch (Exception e) {
