@@ -55,5 +55,6 @@ public class FortuneResult {
         private List<String> genreEn;   // Last.fm 검색용, 적합도 순 3개 (예: ["indie", "alternative", "folk"])
         private List<String> genreKo;         // 프론트 표시용 (예: "인디")
         private String energyKo;        // 프론트 표시용 (예: "저에너지")
+        private String backgroundColor; // 프론트 표시용 컬러
     }
 }
