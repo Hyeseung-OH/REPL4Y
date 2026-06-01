@@ -2,6 +2,8 @@ package com.repl4y.domain.youtube.service;
 
 import com.repl4y.domain.youtube.client.YouTubeClient;
 import com.repl4y.domain.youtube.dto.YouTubeSearchResponse;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -17,13 +19,19 @@ public class YouTubeService {
 
     private static final String YOUTUBE_URL_PREFIX = "https://www.youtube.com/watch?v=";
 
-    // 곡명으로 YouTube 영상 URL 반환. 실패 시 null
-    public String getVideoUrl(String track) {
+    @Getter
+    @AllArgsConstructor
+    public static class VideoResult {
+        private final String videoUrl;
+        private final String videoId;
+    }
+
+    public VideoResult getVideo(String track) {
         if (track == null) return null;
 
         YouTubeSearchResponse response = youtubeClient.search(track);
-
         List<YouTubeSearchResponse.Item> items = response != null ? response.getItems() : null;
+
         if (items == null || items.isEmpty()) {
             log.warn("YouTube 검색 결과 없음. query={}", track);
             return null;
@@ -35,8 +43,9 @@ public class YouTubeService {
             return null;
         }
 
-        String url = YOUTUBE_URL_PREFIX + id.getVideoId();
-        log.info("YouTube URL 획득. url={}", url);
-        return url;
+        String videoId  = id.getVideoId();
+        String videoUrl = YOUTUBE_URL_PREFIX + videoId;
+        log.info("YouTube URL 획득. url={}", videoUrl);
+        return new VideoResult(videoUrl, videoId);
     }
 }

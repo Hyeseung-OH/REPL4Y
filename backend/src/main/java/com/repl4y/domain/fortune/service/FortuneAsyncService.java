@@ -12,13 +12,11 @@ import com.repl4y.domain.lastfm.service.LastFmService;
 import com.repl4y.domain.youtube.service.YouTubeService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.concurrent.TimeUnit;
 
 @Slf4j
 @Service
@@ -35,9 +33,7 @@ public class FortuneAsyncService {
     private final FortuneEmitterRegistry emitterRegistry;
     private final LastFmService lastFmService;
     private final YouTubeService youTubeService;
-
-    @Value("${fortune.cache.ttl-hours}")
-    private long cacheTtlHours;
+    private final FortuneCacheService fortuneCacheService;
 
     // Claude API 호출 + 저장 + SSE push
     @Async("fortuneTaskExecutor")
@@ -53,21 +49,26 @@ public class FortuneAsyncService {
             // Last.fm 곡 검색
             String track = null;
             String videoUrl = null;
+            String videoId = null;
             if (result.getMusic() != null) {
                 track = lastFmService.pickRandomTrack(
                         result.getMusic().getMoodEn(),
-                        result.getMusic().getGenreEn()
+                        result.getMusic().getGenres().stream()
+                                .map(FortuneResult.Genre::getEn)
+                                .toList()
                 );
             }
 
             // YouTube 영상 검색 — 실패해도 나머지 결과는 정상 반환
             try {
-                videoUrl = youTubeService.getVideoUrl(track);
+                YouTubeService.VideoResult videoResult = youTubeService.getVideo(track);
+                videoUrl = videoResult != null ? videoResult.getVideoUrl() : null;
+                videoId  = videoResult != null ? videoResult.getVideoId()  : null;
             } catch (Exception e) {
                 log.warn("YouTube 검색 실패. track={}, error={}", track, e.getMessage());
             }
 
-            FortuneResponse response = FortuneResponse.of(result, "CLAUDE", track, videoUrl);
+            FortuneResponse response = FortuneResponse.of(result, "CLAUDE", track, videoUrl, videoId);
             String resultJson = serialize(response);
 
             // DB 저장
@@ -82,7 +83,7 @@ public class FortuneAsyncService {
             }
 
             // Redis 적재
-            reloadToRedis(cacheKey, resultJson);
+            fortuneCacheService.reloadToRedis(cacheKey, resultJson);
 
             long elapsed = System.currentTimeMillis() - startTime;
             log.info("비동기 분석 완료. elapsed={}ms, birthDate={}", elapsed, request.getUser().getBirthDate());
@@ -95,14 +96,6 @@ public class FortuneAsyncService {
 
         } finally {
             try { redisTemplate.delete(pendingKey); } catch (Exception ignored) {}
-        }
-    }
-
-    public void reloadToRedis(String cacheKey, String resultJson) {
-        try {
-            redisTemplate.opsForValue().set(cacheKey, resultJson, cacheTtlHours, TimeUnit.HOURS);
-        } catch (Exception e) {
-            log.warn("Redis 적재 실패. 서비스 정상 동작. cacheKey={}", cacheKey, e);
         }
     }
 

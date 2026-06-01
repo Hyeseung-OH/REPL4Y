@@ -1,6 +1,5 @@
 package com.repl4y.domain.fortune.prompt;
 
-import com.repl4y.domain.fortune.dto.request.AstroData;
 import com.repl4y.domain.fortune.dto.request.FortuneRequest;
 import com.repl4y.global.util.HashUtil;
 import org.springframework.beans.factory.annotation.Value;
@@ -16,10 +15,13 @@ public class PromptBuilder {
     @Value("${fortune.prompt.system}")
     private String systemPrompt;
 
+    @Value("${fortune.cache.salt}")
+    private String cacheSalt;
+
     // 유저 프롬프트 조립
     public String buildUserPrompt(FortuneRequest request) {
         FortuneRequest.UserInfo user = request.getUser();
-        AstroData astro = request.getAstroData();
+        FortuneRequest.AstroData astro = request.getAstroData();
         int currentYear = Year.now().getValue();
 
         return """
@@ -60,7 +62,8 @@ public class PromptBuilder {
                 + "|" + user.getBirthMinute()
                 + "|" + user.getGender()
                 + "|" + user.getBirthPlace().getLatitude()
-                + "|" + user.getBirthPlace().getLongitude();
+                + "|" + user.getBirthPlace().getLongitude()
+                + "|" + cacheSalt;;
 
         return "fortune:" + HashUtil.sha256(raw);
     }

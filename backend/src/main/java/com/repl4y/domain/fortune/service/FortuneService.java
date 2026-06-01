@@ -3,7 +3,6 @@ package com.repl4y.domain.fortune.service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.repl4y.domain.fortune.dto.request.FortuneRequest;
 import com.repl4y.domain.fortune.dto.response.FortuneResponse;
-import com.repl4y.domain.fortune.dto.response.FortuneResult;
 import com.repl4y.domain.fortune.entity.Fortune;
 import com.repl4y.domain.fortune.prompt.PromptBuilder;
 import com.repl4y.domain.fortune.repository.FortuneRepository;
@@ -11,7 +10,6 @@ import com.repl4y.global.exception.BusinessException;
 import com.repl4y.global.exception.ErrorCode;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
@@ -31,9 +29,7 @@ public class FortuneService {
     private final StringRedisTemplate redisTemplate;
     private final ObjectMapper objectMapper;
     private final FortuneAsyncService fortuneAsyncService;
-
-    @Value("${fortune.cache.ttl-hours}")
-    private long cacheTtlHours;
+    private final FortuneCacheService fortuneCacheService;
 
     public FortuneResponse startAnalysis(FortuneRequest request) {
         long startTime = System.currentTimeMillis();
@@ -61,7 +57,7 @@ public class FortuneService {
             String resultJson = dbResult.get().getResultJson();
 
             // DB 히트 시 Redis 재적재
-            reloadToRedis(cacheKey, resultJson);
+            fortuneCacheService.reloadToRedis(cacheKey, resultJson);
 
             return withCacheSource(deserialize(resultJson), "DB");
         }
@@ -83,14 +79,6 @@ public class FortuneService {
         return FortuneResponse.pending(cacheKey);
     }
 
-    public void reloadToRedis(String cacheKey, String resultJson) {
-        try {
-            redisTemplate.opsForValue().set(cacheKey, resultJson, cacheTtlHours, TimeUnit.HOURS);
-        } catch (Exception e) {
-            log.warn("Redis 적재 실패. 서비스 정상 동작. cacheKey={}", cacheKey, e);
-        }
-    }
-
     private FortuneResponse withCacheSource(FortuneResponse response, String cacheSource) {
         return FortuneResponse.builder()
                 .result(response.getResult())
@@ -98,6 +86,7 @@ public class FortuneService {
                 .hash(response.getHash())
                 .track(response.getTrack())
                 .videoUrl(response.getVideoUrl())
+                .videoId(response.getVideoId())
                 .build();
     }
 
