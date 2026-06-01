@@ -143,14 +143,15 @@ class FortuneIntegrationTest {
 
         // FortuneResult 검증
         assertThat(result.getResult()).isNotNull();
-        assertThat(result.getResult().getPersona()).isNotNull();
-        assertThat(result.getResult().getPersona().getCore()).isNotNull();
-        assertThat(result.getResult().getPersona().getSocial()).isNotNull();
-        assertThat(result.getResult().getPersona().getLove()).isNotNull();
-        assertThat(result.getResult().getPattern()).isNotBlank();
+        assertThat(result.getResult().getColor().getDescription()).isNotNull();
+        assertThat(result.getResult().getColor().getHex()).isNotNull();
+        assertThat(result.getResult().getColor().getName()).isNotNull();
+        assertThat(result.getResult().getPlace().getDescription()).isNotNull();
+        assertThat(result.getResult().getPlace().getName()).isNotNull();
         assertThat(result.getResult().getMusic()).isNotNull();
         assertThat(result.getResult().getMusic().getMoodEn()).isNotEmpty();
-        assertThat(result.getResult().getMusic().getGenreEn()).isNotEmpty();
+        assertThat(result.getResult().getMusic().getMoodKo()).isNotEmpty();
+        assertThat(result.getResult().getMusic().getGenres()).isNotEmpty();
         assertThat(result.getVideoId()).isNotBlank();
 
         // 응답 전체 출력

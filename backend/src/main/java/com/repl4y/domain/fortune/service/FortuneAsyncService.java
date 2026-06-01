@@ -53,7 +53,9 @@ public class FortuneAsyncService {
             if (result.getMusic() != null) {
                 track = lastFmService.pickRandomTrack(
                         result.getMusic().getMoodEn(),
-                        result.getMusic().getGenreEn()
+                        result.getMusic().getGenres().stream()
+                                .map(FortuneResult.Genre::getEn)
+                                .toList()
                 );
             }
 

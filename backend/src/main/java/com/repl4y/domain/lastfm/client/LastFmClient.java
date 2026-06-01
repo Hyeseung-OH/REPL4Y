@@ -21,16 +21,15 @@ public class LastFmClient {
     private static final String TOP_TRACKS_PATH = "/2.0/";
 
     public LastFmResponse getTopTracksByTag(String tag) {
-        int randomPage = ThreadLocalRandom.current().nextInt(1, 6);
         try {
             return lastFmRestClient.get()
                     .uri(uriBuilder -> uriBuilder
                             .path(TOP_TRACKS_PATH)
                             .queryParam("method", "tag.getTopTracks")
                             .queryParam("tag", tag)
-                            .queryParam("limit", 15)
-                            .queryParam("page", randomPage)
-                            .queryParam("api_key", lastFmConfig.getKey())
+                            .queryParam("limit", 50)
+                            .queryParam("page", ThreadLocalRandom.current().nextInt(1, 3))
+                            .queryParam("api_key", lastFmConfig.getApi().getKey())
                             .queryParam("format", "json")
                             .build())
                     .retrieve()

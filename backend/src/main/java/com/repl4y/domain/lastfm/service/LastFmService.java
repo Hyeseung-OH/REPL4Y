@@ -2,6 +2,7 @@ package com.repl4y.domain.lastfm.service;
 
 import com.repl4y.domain.lastfm.client.LastFmClient;
 import com.repl4y.domain.lastfm.dto.LastFmResponse;
+import com.repl4y.global.config.LastFmConfig;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -15,28 +16,37 @@ import java.util.concurrent.ThreadLocalRandom;
 public class LastFmService {
 
     private final LastFmClient lastFmClient;
+    private final LastFmConfig lastFmConfig;
 
-    // moodEn → genreEn 순서로 순회하며 결과 있는 첫 태그로 랜덤 1곡 반환
+    // genreEn → moodEn 순서로 순회하며 결과 있는 첫 태그로 랜덤 1곡 반환
     // 반환 형식: "아티스트 - 곡제목" / 모두 실패 시 null
     public String pickRandomTrack(List<String> moodEnList, List<String> genreEnList) {
-        // mood 우선 순회
-        if (moodEnList != null) {
-            for (String tag : moodEnList) {
-                String result = tryPick(tag);
+        // genre 우선 순회
+        if (genreEnList != null) {
+            for (String tag : genreEnList) {
+                String result = tryPickWithKPrefix(tag);
                 if (result != null) return result;
             }
         }
 
-        // mood 전부 실패 시 genre 순회
-        if (genreEnList != null) {
-            for (String tag : genreEnList) {
-                String result = tryPick(tag);
+        // genre 전부 실패 시 mood 순회
+        if (moodEnList != null) {
+            for (String tag : moodEnList) {
+                String result = tryPickWithKPrefix(tag);
                 if (result != null) return result;
             }
         }
 
         log.warn("Last.fm 모든 태그 검색 실패. moodEnList={}, genreEnList={}", moodEnList, genreEnList);
         return null;
+    }
+
+    private String tryPickWithKPrefix(String tag) {
+        if (lastFmConfig.getKPrefixTags().contains(tag)) {
+            String result = tryPick("k-" + tag);
+            if (result != null) return result;
+        }
+        return tryPick(tag);
     }
 
     private String tryPick(String tag) {

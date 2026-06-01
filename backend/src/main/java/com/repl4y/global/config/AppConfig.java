@@ -51,8 +51,8 @@ public class AppConfig {
     @Bean
     public RestClient lastFmRestClient() {
         RequestConfig requestConfig = RequestConfig.custom()
-                .setConnectionRequestTimeout(Timeout.ofSeconds(5))
-                .setConnectionRequestTimeout(Timeout.ofSeconds(10))
+                .setConnectTimeout(Timeout.ofSeconds(5))
+                .setResponseTimeout(Timeout.ofSeconds(10))
                 .build();
 
         var httpClient = HttpClients.custom()
@@ -64,7 +64,7 @@ public class AppConfig {
 
         return RestClient.builder()
                 .requestFactory(factory)
-                .baseUrl(lastFmConfig.getBaseUrl())
+                .baseUrl(lastFmConfig.getApi().getBaseUrl())
                 .defaultHeader("Accept", "application/json")
                 .build();
     }
