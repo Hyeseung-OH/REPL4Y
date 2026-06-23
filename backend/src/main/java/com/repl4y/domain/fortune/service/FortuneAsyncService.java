@@ -17,6 +17,8 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Slf4j
 @Service
@@ -46,29 +48,34 @@ public class FortuneAsyncService {
             String userPrompt = promptBuilder.buildUserPrompt(request);
             FortuneResult result = claudeClient.call(systemPrompt, userPrompt);
 
-            // Last.fm 곡 검색
-            String track = null;
-            String videoUrl = null;
-            String videoId = null;
+            // Last.fm 장르별 곡 검색 + YouTube
+            List<FortuneResponse.TrackItem> tracks = List.of();
             if (result.getMusic() != null) {
-                track = lastFmService.pickRandomTrack(
-                        result.getMusic().getMoodEn(),
-                        result.getMusic().getGenres().stream()
-                                .map(FortuneResult.Genre::getEn)
-                                .toList()
-                );
+                List<String> genreEnList = result.getMusic().getGenres().stream()
+                        .map(FortuneResult.Genre::getEn)
+                        .toList();
+                List<String> moodEnList = result.getMusic().getGenres().stream()
+                        .map(FortuneResult.Genre::getMoodEn)
+                        .toList();
+                List<String> trackList = lastFmService.pickTrackPerGenre(genreEnList, moodEnList);
+
+                List<FortuneResponse.TrackItem> items = new ArrayList<>();
+                for (String track : trackList) {
+                    String videoUrl = null;
+                    String videoId = null;
+                    try {
+                        YouTubeService.VideoResult videoResult = youTubeService.getVideo(track);
+                        videoUrl = videoResult != null ? videoResult.getVideoUrl() : null;
+                        videoId  = videoResult != null ? videoResult.getVideoId()  : null;
+                    } catch (Exception e) {
+                        log.warn("YouTube 검색 실패. track={}, error={}", track, e.getMessage());
+                    }
+                    items.add(new FortuneResponse.TrackItem(track, videoUrl, videoId));
+                }
+                tracks = items;
             }
 
-            // YouTube 영상 검색 — 실패해도 나머지 결과는 정상 반환
-            try {
-                YouTubeService.VideoResult videoResult = youTubeService.getVideo(track);
-                videoUrl = videoResult != null ? videoResult.getVideoUrl() : null;
-                videoId  = videoResult != null ? videoResult.getVideoId()  : null;
-            } catch (Exception e) {
-                log.warn("YouTube 검색 실패. track={}, error={}", track, e.getMessage());
-            }
-
-            FortuneResponse response = FortuneResponse.of(result, "CLAUDE", track, videoUrl, videoId);
+            FortuneResponse response = FortuneResponse.of(result, "CLAUDE", tracks);
             String resultJson = serialize(response);
 
             // DB 저장

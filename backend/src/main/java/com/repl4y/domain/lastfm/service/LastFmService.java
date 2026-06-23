@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.stream.IntStream;
 
 @Slf4j
 @Service
@@ -39,6 +40,27 @@ public class LastFmService {
 
         log.warn("Last.fm 모든 태그 검색 실패. moodEnList={}, genreEnList={}", moodEnList, genreEnList);
         return null;
+    }
+
+    // 장르별 한 곡씩 반환, 장르 실패 시 mood fallback
+    public List<String> pickTrackPerGenre(List<String> genreEnList, List<String> moodEnList) {
+        if (genreEnList == null) return List.of();
+
+        return IntStream.range(0, genreEnList.size())
+                .mapToObj(i -> {
+                    String genre = genreEnList.get(i);
+                    String result = tryPickWithKPrefix(genre);
+                    if (result != null) return result;
+
+                    String mood = (moodEnList != null && i < moodEnList.size()) ? moodEnList.get(i) : null;
+                    if (mood != null) {
+                        String fallback = tryPickWithKPrefix(mood);
+                        if (fallback != null) return fallback;
+                    }
+
+                    log.warn("Last.fm 장르 + mood 전부 실패. genre={}, mood={}", genre, mood);
+                    return null;
+                }).toList();
     }
 
     private String tryPickWithKPrefix(String tag) {

@@ -18,27 +18,16 @@ import java.util.List;
 public class FortuneResult {
 
     private Color color;
-    private Place place;
     private Music music;
 
     @Getter @Builder @NoArgsConstructor @AllArgsConstructor @JsonIgnoreProperties(ignoreUnknown = true)
     public static class Color {
         private String hex;
-        private String name;
-        private String description;
-    }
-
-    @Getter @Builder @NoArgsConstructor @AllArgsConstructor @JsonIgnoreProperties(ignoreUnknown = true)
-    public static class Place {
-        private String name;
-        private String description;
     }
 
     @Getter @Builder @NoArgsConstructor @AllArgsConstructor @JsonIgnoreProperties(ignoreUnknown = true)
     public static class Music {
         private List<Genre> genres;
-        private List<String> moodEn;
-        private List<String> moodKo;
         private String energyKo;
     }
 
@@ -46,6 +35,8 @@ public class FortuneResult {
     public static class Genre {
         private String en;
         private String ko;
+        private String moodEn;
+        private String moodKo;
         private String description;
     }
 }

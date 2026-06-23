@@ -84,9 +84,7 @@ public class FortuneService {
                 .result(response.getResult())
                 .cacheSource(cacheSource)
                 .hash(response.getHash())
-                .track(response.getTrack())
-                .videoUrl(response.getVideoUrl())
-                .videoId(response.getVideoId())
+                .tracks(response.getTracks())
                 .build();
     }
 
