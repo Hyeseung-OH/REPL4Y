@@ -8,6 +8,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.web.util.HtmlUtils;
 
 import java.text.Normalizer;
 import java.util.Comparator;
@@ -63,6 +64,10 @@ public class YouTubeService {
             "full album"
     );
 
+    // Last.fm 곡명의 피처링과 (K) 표기. 영상 제목에서는 다르게 적거나 생략하는 경우가 많다.
+    private static final Pattern FEATURE_OR_VERSION_PATTERN = Pattern.compile(
+            "(?i)\\s*[(\\[]\\s*(?:(?:feat|ft|featuring)\\b[^)\\]]*|k)\\s*[)\\]]|\\s+(?:feat\\.|ft\\.|featuring\\s).*$"
+    );
     private static final Pattern DIACRITICS_PATTERN = Pattern.compile("\\p{M}+");
     private static final Pattern NON_ALPHANUMERIC_PATTERN = Pattern.compile("[^\\p{L}\\p{N}]+");
 
@@ -142,17 +147,17 @@ public class YouTubeService {
 
         if (snippet == null) return null;
 
-        String videoTitle = normalize(snippet.getTitle());
-        String channel = normalize(snippet.getChannelTitle());
+        String videoTitle = normalize(unescapeHtml(snippet.getTitle()));
+        String channel = normalize(unescapeHtml(snippet.getChannelTitle()));
         String artist = normalize(candidate.getArtist());
         String trackTitle = normalize(candidate.getTitle());
 
         if (!hasText(videoTitle) || !hasText(channel) || !hasText(artist) || !hasText(trackTitle)) return null;
         if (containsAny(videoTitle, NEGATIVE_TITLE_HINTS)) return null;
 
-        boolean titleMatchesTrack = matchesText(videoTitle, trackTitle);
+        boolean titleMatchesFullTrack = matchesText(videoTitle, trackTitle);
 
-        if (!titleMatchesTrack) return null;
+        if (!titleMatchesFullTrack && !matchesText(videoTitle, coreTitle(candidate.getTitle()))) return null;
 
         boolean titleMatchesArtist = matchesText(videoTitle, artist);
         boolean channelMatchesArtist = matchesText(channel, artist);
@@ -172,6 +177,9 @@ public class YouTubeService {
         int score = 0;
         score +=50;
 
+        // 곡명 전체가 일치하는 영상은 채널 점수와 관계없이 부분 일치보다 우선한다.
+        if (titleMatchesFullTrack) score += 200;
+
         if (topicChannelForArtist) score += 40;
         if (vevoChannelForArtist) score += 40;
         if (channelMatchesArtist) score += 30;
@@ -181,6 +189,17 @@ public class YouTubeService {
         if (officialTitle) score += 5;
 
         return new ScoredVideo(item, score);
+    }
+
+    // YouTube 검색 API는 제목과 채널명의 &, ' 등을 &amp;, &#39; 형태로 보낸다.
+    private String unescapeHtml(String value) {
+        return hasText(value) ? HtmlUtils.htmlUnescape(value) : "";
+    }
+
+    private String coreTitle(String title) {
+        String core = FEATURE_OR_VERSION_PATTERN.matcher(title).replaceAll("").strip();
+
+        return core.isEmpty() ? title : core;
     }
 
     private boolean isTopicChannelForArtist(String channel, String artist) {
