@@ -61,6 +61,8 @@ public class MusicRecommendationService {
 
         for (FortuneResult.Genre rawGenre : genres) {
             if (rawGenre == null) {
+                // tracks[i]는 genres[i]의 곡이므로, 곡이 없어도 빈 항목으로 자리를 남긴다.
+                items.add(new FortuneResponse.TrackItem());
                 stats.failedGenres++;
                 continue;
             }
@@ -80,6 +82,7 @@ public class MusicRecommendationService {
                 items.add(item);
                 stats.selectedTracks++;
             } else {
+                items.add(new FortuneResponse.TrackItem());
                 stats.failedGenres++;
             }
         }

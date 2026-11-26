@@ -11,6 +11,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -95,6 +96,40 @@ class MusicRecommendationServiceTest {
                 "Artist A - Song One",
                 "Artist B - Song Three"
         );
+    }
+
+    @Test
+    @DisplayName("곡을 찾지 못한 장르는 빈 항목으로 남겨 장르와 곡의 순서를 맞춘다")
+    void recommend_keepsPositionWhenGenreHasNoTrack() {
+        TrackCandidate found = new TrackCandidate("Artist B", "Song Three", "k-pop");
+
+        FakeLastFmService lastFmService = new FakeLastFmService();
+        lastFmService.resolve("pop", "bright", List.of("k-pop"));
+        lastFmService.candidates("k-pop", List.of(found));
+
+        FakeYouTubeService youTubeService = new FakeYouTubeService();
+        youTubeService.success(found, "VIDEO333");
+
+        MusicRecommendationService service = new MusicRecommendationService(
+                lastFmService,
+                youTubeService,
+                new GenreNormalizer()
+        );
+
+        List<FortuneResponse.TrackItem> result = service.recommend(
+                Arrays.asList(
+                        genre("Indie", "dreamy"),
+                        null,
+                        genre("Pop", "bright")
+                )
+        );
+
+        assertThat(result)
+                .extracting(FortuneResponse.TrackItem::getTrack)
+                .containsExactly(null, null, "Artist B - Song Three");
+        assertThat(result)
+                .extracting(FortuneResponse.TrackItem::getVideoId)
+                .containsExactly(null, null, "VIDEO333");
     }
 
     private static FortuneResult.Genre genre(String en, String moodEn) {
