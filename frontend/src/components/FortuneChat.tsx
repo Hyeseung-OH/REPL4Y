@@ -1,9 +1,12 @@
 "use client";
 
 import { filterCities, formatCityName, type City } from "@orrery/core/cities";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { PixelPaths, Sticker } from "./PixelArt";
 import styles from "./FortuneChat.module.css";
 import type { FortuneFormValues, Gender } from "@/lib/astro";
+import { getScreenPalette } from "@/lib/fortune-result";
+import { BEAD_TEXT, getSprite, type StickerName } from "@/lib/pet-sprites";
 
 type Message = {
   role: "bot" | "user" | "system";
@@ -22,6 +25,19 @@ const QUESTIONS = [
   "성별을 선택해 주세요.",
   "태어난 지역을 입력해 주세요.",
 ];
+
+const BEADS = Array.from(BEAD_TEXT);
+const STICKERS: StickerName[] = ["star", "flower", "heart", "bow"];
+
+// The user's colour is not known yet, so this screen stays grey.
+const palette = getScreenPalette("#b9b9bf");
+const screenStyle = {
+  "--accent": palette.accent,
+  "--screen": palette.screen,
+  "--ink": palette.ink,
+  "--shade": palette.shade,
+  "--light": palette.light,
+} as CSSProperties;
 
 function isValidDate(year: string, month: string, day: string) {
   if (year.length !== 4 || month.length === 0 || day.length === 0) {
@@ -134,177 +150,228 @@ export default function FortuneChat({ disabled, status = "READY", onSubmit }: Fo
   }
 
   return (
-    <section className={styles.shell} aria-label="출생 정보 입력">
-      <header className={styles.header}>
-        <div className={styles.title}>
-          <span>REPL4Y CONSULT</span>
-          <strong>birth data intake</strong>
-        </div>
-        <span className={styles.status}>{status}</span>
-      </header>
+    <section className={styles.overlay} style={screenStyle} aria-label="출생 정보 입력">
+      <div className={styles.device}>
+        <div className={styles.outline}>
+          <div className={styles.shell}>
+            <header className={styles.header}>
+              <span className={styles.brand}>REPL4Y</span>
+              <span className={styles.beads} role="img" aria-label={BEAD_TEXT}>
+                {BEADS.map((bead, index) => (
+                  <span className={styles.bead} key={`${bead}-${index}`} aria-hidden="true">
+                    {bead}
+                  </span>
+                ))}
+              </span>
+            </header>
 
-      <div className={styles.history}>
-        {messages.map((message, index) => (
-          <div
-            className={`${styles.bubble} ${styles[message.role]}`}
-            key={`${message.role}-${message.text}-${index}`}
-          >
-            {message.text}
-          </div>
-        ))}
-        {liveStatusMessage && (
-          <div className={`${styles.bubble} ${styles.system}`}>{liveStatusMessage}</div>
-        )}
-        <div ref={bottomRef} />
-      </div>
+            <div className={styles.bezel}>
+              <div className={styles.pearls}>
+                <div className={styles.lcd}>
+                  <div className={styles.statusBar}>
+                    <span>
+                      출생 정보 {Math.min(step + 1, QUESTIONS.length)}/{QUESTIONS.length}
+                    </span>
+                    <span>{status}</span>
+                  </div>
 
-      {step < 4 && (
-        <div className={styles.inputArea}>
-          {step === 0 && (
-            <>
-              <div className={styles.row}>
-                <div className={styles.dateGrid}>
-                  <input
-                    className={styles.input}
-                    disabled={isBusy}
-                    inputMode="numeric"
-                    maxLength={4}
-                    onChange={(event) => {
-                      const value = event.target.value.replace(/\D/g, "").slice(0, 4);
-                      setBirthYear(value);
-                      setError("");
-                      if (value.length === 4) {
-                        monthRef.current?.focus();
-                      }
-                    }}
-                    placeholder="1995"
-                    value={birthYear}
-                  />
-                  <input
-                    className={styles.input}
-                    disabled={isBusy}
-                    inputMode="numeric"
-                    maxLength={2}
-                    onChange={(event) => {
-                      const value = event.target.value.replace(/\D/g, "").slice(0, 2);
-                      setBirthMonth(value);
-                      setError("");
-                      if (value.length === 2) {
-                        dayRef.current?.focus();
-                      }
-                    }}
-                    placeholder="03"
-                    ref={monthRef}
-                    value={birthMonth}
-                  />
-                  <input
-                    className={styles.input}
-                    disabled={isBusy}
-                    inputMode="numeric"
-                    maxLength={2}
-                    onChange={(event) => {
-                      setBirthDay(event.target.value.replace(/\D/g, "").slice(0, 2));
-                      setError("");
-                    }}
-                    placeholder="15"
-                    ref={dayRef}
-                    value={birthDay}
-                  />
+                  <div className={styles.history}>
+                    {messages.map((message, index) => (
+                      <div
+                        className={`${styles.bubble} ${styles[message.role]}`}
+                        key={`${message.role}-${message.text}-${index}`}
+                      >
+                        {message.text}
+                      </div>
+                    ))}
+                    {liveStatusMessage && (
+                      <div className={`${styles.bubble} ${styles.system}`}>{liveStatusMessage}</div>
+                    )}
+                    {step >= 4 && status !== "ERROR" && (
+                      <div className={styles.waiting}>
+                        <svg viewBox="0 4 32 24" shapeRendering="crispEdges" aria-hidden="true">
+                          <g className={styles.wobble}>
+                            <PixelPaths paths={getSprite("egg")} />
+                          </g>
+                        </svg>
+                        <span>소리 친구를 부르는 중…</span>
+                      </div>
+                    )}
+                    <div ref={bottomRef} />
+                  </div>
+
+                  {step < 4 && (
+                    <div className={styles.inputArea}>
+                      {step === 0 && (
+                        <>
+                          <div className={styles.row}>
+                            <div className={styles.dateGrid}>
+                              <input
+                                className={styles.input}
+                                disabled={isBusy}
+                                inputMode="numeric"
+                                maxLength={4}
+                                onChange={(event) => {
+                                  const value = event.target.value.replace(/\D/g, "").slice(0, 4);
+                                  setBirthYear(value);
+                                  setError("");
+                                  if (value.length === 4) {
+                                    monthRef.current?.focus();
+                                  }
+                                }}
+                                placeholder="1995"
+                                value={birthYear}
+                              />
+                              <input
+                                className={styles.input}
+                                disabled={isBusy}
+                                inputMode="numeric"
+                                maxLength={2}
+                                onChange={(event) => {
+                                  const value = event.target.value.replace(/\D/g, "").slice(0, 2);
+                                  setBirthMonth(value);
+                                  setError("");
+                                  if (value.length === 2) {
+                                    dayRef.current?.focus();
+                                  }
+                                }}
+                                placeholder="03"
+                                ref={monthRef}
+                                value={birthMonth}
+                              />
+                              <input
+                                className={styles.input}
+                                disabled={isBusy}
+                                inputMode="numeric"
+                                maxLength={2}
+                                onChange={(event) => {
+                                  setBirthDay(event.target.value.replace(/\D/g, "").slice(0, 2));
+                                  setError("");
+                                }}
+                                placeholder="15"
+                                ref={dayRef}
+                                value={birthDay}
+                              />
+                            </div>
+                            <button className={styles.button} disabled={isBusy} onClick={confirmDate} type="button">
+                              확인
+                            </button>
+                          </div>
+                          {error && <p className={styles.error}>{error}</p>}
+                        </>
+                      )}
+
+                      {step === 1 && (
+                        <div className={styles.row}>
+                          <button
+                            className={`${styles.button} ${styles.ghostButton}`}
+                            disabled={isBusy}
+                            onClick={skipTime}
+                            type="button"
+                          >
+                            시간 모름
+                          </button>
+                          <select
+                            className={styles.select}
+                            disabled={isBusy}
+                            onChange={(event) => setBirthHour(Number(event.target.value))}
+                            value={birthHour}
+                          >
+                            {Array.from({ length: 24 }, (_, hour) => (
+                              <option key={hour} value={hour}>
+                                {pad2(hour)}시
+                              </option>
+                            ))}
+                          </select>
+                          <select
+                            className={styles.select}
+                            disabled={isBusy}
+                            onChange={(event) => setBirthMinute(Number(event.target.value))}
+                            value={birthMinute}
+                          >
+                            {Array.from({ length: 60 }, (_, minute) => (
+                              <option key={minute} value={minute}>
+                                {pad2(minute)}분
+                              </option>
+                            ))}
+                          </select>
+                          <button className={styles.button} disabled={isBusy} onClick={confirmTime} type="button">
+                            확인
+                          </button>
+                        </div>
+                      )}
+
+                      {step === 2 && (
+                        <div className={styles.choiceGrid}>
+                          <button
+                            className={styles.button}
+                            disabled={isBusy}
+                            onClick={() => confirmGender("F")}
+                            type="button"
+                          >
+                            여성
+                          </button>
+                          <button
+                            className={styles.button}
+                            disabled={isBusy}
+                            onClick={() => confirmGender("M")}
+                            type="button"
+                          >
+                            남성
+                          </button>
+                        </div>
+                      )}
+
+                      {step === 3 && (
+                        <>
+                          {suggestions.length > 0 && (
+                            <div className={styles.suggestions}>
+                              {suggestions.map((city) => (
+                                <button
+                                  className={styles.suggestion}
+                                  key={`${city.name}-${city.lat}-${city.lon}`}
+                                  onMouseDown={(event) => {
+                                    event.preventDefault();
+                                    void confirmCity(city);
+                                  }}
+                                  type="button"
+                                >
+                                  {formatCityName(city)}
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                          <input
+                            className={styles.input}
+                            disabled={isBusy}
+                            onBlur={() => {
+                              if (!selectedCity) {
+                                setError("검색 결과에서 태어난 지역을 선택해 주세요.");
+                              }
+                            }}
+                            onChange={(event) => {
+                              setCityQuery(event.target.value);
+                              setSelectedCity(null);
+                              setError("");
+                            }}
+                            placeholder="서울, 부산, Tokyo..."
+                            value={cityQuery}
+                          />
+                          {error && <p className={styles.error}>{error}</p>}
+                        </>
+                      )}
+                    </div>
+                  )}
                 </div>
-                <button className={styles.button} disabled={isBusy} onClick={confirmDate} type="button">
-                  확인
-                </button>
               </div>
-              {error && <p className={styles.error}>{error}</p>}
-            </>
-          )}
-
-          {step === 1 && (
-            <div className={styles.row}>
-              <button className={`${styles.button} ${styles.ghostButton}`} disabled={isBusy} onClick={skipTime} type="button">
-                시간 모름
-              </button>
-              <select
-                className={styles.select}
-                disabled={isBusy}
-                onChange={(event) => setBirthHour(Number(event.target.value))}
-                value={birthHour}
-              >
-                {Array.from({ length: 24 }, (_, hour) => (
-                  <option key={hour} value={hour}>
-                    {pad2(hour)}시
-                  </option>
-                ))}
-              </select>
-              <select
-                className={styles.select}
-                disabled={isBusy}
-                onChange={(event) => setBirthMinute(Number(event.target.value))}
-                value={birthMinute}
-              >
-                {Array.from({ length: 60 }, (_, minute) => (
-                  <option key={minute} value={minute}>
-                    {pad2(minute)}분
-                  </option>
-                ))}
-              </select>
-              <button className={styles.button} disabled={isBusy} onClick={confirmTime} type="button">
-                확인
-              </button>
             </div>
-          )}
-
-          {step === 2 && (
-            <div className={styles.choiceGrid}>
-              <button className={styles.button} disabled={isBusy} onClick={() => confirmGender("F")} type="button">
-                여성
-              </button>
-              <button className={styles.button} disabled={isBusy} onClick={() => confirmGender("M")} type="button">
-                남성
-              </button>
-            </div>
-          )}
-
-          {step === 3 && (
-            <>
-              {suggestions.length > 0 && (
-                <div className={styles.suggestions}>
-                  {suggestions.map((city) => (
-                    <button
-                      className={styles.suggestion}
-                      key={`${city.name}-${city.lat}-${city.lon}`}
-                      onMouseDown={(event) => {
-                        event.preventDefault();
-                        void confirmCity(city);
-                      }}
-                      type="button"
-                    >
-                      {formatCityName(city)}
-                    </button>
-                  ))}
-                </div>
-              )}
-              <input
-                className={styles.input}
-                disabled={isBusy}
-                onBlur={() => {
-                  if (!selectedCity) {
-                    setError("검색 결과에서 태어난 지역을 선택해 주세요.");
-                  }
-                }}
-                onChange={(event) => {
-                  setCityQuery(event.target.value);
-                  setSelectedCity(null);
-                  setError("");
-                }}
-                placeholder="서울, 부산, Tokyo..."
-                value={cityQuery}
-              />
-              {error && <p className={styles.error}>{error}</p>}
-            </>
-          )}
+          </div>
         </div>
-      )}
+
+        {STICKERS.map((name) => (
+          <Sticker name={name} className={`${styles.sticker} ${styles[name]}`} key={name} />
+        ))}
+      </div>
     </section>
   );
 }
