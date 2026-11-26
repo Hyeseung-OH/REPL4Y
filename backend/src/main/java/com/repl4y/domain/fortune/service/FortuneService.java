@@ -10,6 +10,7 @@ import com.repl4y.global.exception.BusinessException;
 import com.repl4y.global.exception.ErrorCode;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.task.TaskRejectedException;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
@@ -74,7 +75,13 @@ public class FortuneService {
 
         // 4. 완전 첫 요청 - 비동기 분석 시작
         log.info("캐시 미스. Claude API 호출. birthDate={}", request.getUser().getBirthDate());
-        fortuneAsyncService.analyzeAsync(request, cacheKey);
+        try {
+            fortuneAsyncService.analyzeAsync(request, cacheKey);
+        } catch (TaskRejectedException e) {
+            // 거절되면 analyzeAsync가 시작되지 않아 pending 키를 지울 곳이 여기뿐이다.
+            try { redisTemplate.delete(pendingKey); } catch (Exception ignored) {}
+            throw e;
+        }
 
         return FortuneResponse.pending(cacheKey);
     }
