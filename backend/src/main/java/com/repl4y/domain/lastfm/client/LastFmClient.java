@@ -8,8 +8,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
-import java.util.concurrent.ThreadLocalRandom;
-
 @Slf4j
 @Component
 @RequiredArgsConstructor
@@ -19,6 +17,8 @@ public class LastFmClient {
     private final LastFmConfig lastFmConfig;
 
     private static final String TOP_TRACKS_PATH = "/2.0/";
+    private static final int PAGE_SIZE = 50;
+    private static final int FIRST_PAGE = 1;
 
     public LastFmResponse getTopTracksByTag(String tag) {
         try {
@@ -27,8 +27,8 @@ public class LastFmClient {
                             .path(TOP_TRACKS_PATH)
                             .queryParam("method", "tag.getTopTracks")
                             .queryParam("tag", tag)
-                            .queryParam("limit", 50)
-                            .queryParam("page", ThreadLocalRandom.current().nextInt(1, 3))
+                            .queryParam("limit", PAGE_SIZE)
+                            .queryParam("page", FIRST_PAGE)
                             .queryParam("api_key", lastFmConfig.getApi().getKey())
                             .queryParam("format", "json")
                             .build())

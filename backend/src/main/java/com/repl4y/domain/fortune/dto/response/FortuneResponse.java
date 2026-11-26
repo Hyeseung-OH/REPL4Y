@@ -5,6 +5,8 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+
 @Getter
 @Builder
 @NoArgsConstructor
@@ -16,17 +18,23 @@ public class FortuneResponse {
     private FortuneResult result;
     private String cacheSource;
     private String hash;
-    private String track;     // "아티스트 - 곡제목"
-    private String videoUrl;  // YouTube URL
-    private String videoId; // YouTube video ID
+    private List<TrackItem> tracks;
 
-    public static FortuneResponse of(FortuneResult result, String cacheSource, String track, String videoUrl, String videoId) {
+    @Getter
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class TrackItem {
+        private String track;     // "아티스트 - 곡제목"
+        private String videoUrl;  // YouTube URL
+        private String videoId; // YouTube video ID
+    }
+
+    public static FortuneResponse of(FortuneResult result, String cacheSource, List<TrackItem> tracks) {
         return FortuneResponse.builder()
                 .result(result)
                 .cacheSource(cacheSource)
-                .track(track)
-                .videoUrl(videoUrl)
-                .videoId(videoId)
+                .tracks(tracks)
                 .build();
     }
 

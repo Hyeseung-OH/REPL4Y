@@ -2,11 +2,13 @@ package com.repl4y.domain.fortune.prompt;
 
 import com.repl4y.domain.fortune.dto.request.FortuneRequest;
 import com.repl4y.global.util.HashUtil;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.time.Year;
 
+@Slf4j
 @Component
 // 클로드에 전송할 프롬프트를 조립하는 클래스
 public class PromptBuilder {
@@ -23,6 +25,8 @@ public class PromptBuilder {
         FortuneRequest.UserInfo user = request.getUser();
         FortuneRequest.AstroData astro = request.getAstroData();
         int currentYear = Year.now().getValue();
+
+        log.info("astroData fingerprint: {}", HashUtil.sha256(astro.getSaju() + astro.getZiwei() + astro.getNatal()));
 
         return """
                 현재 연도: %d년

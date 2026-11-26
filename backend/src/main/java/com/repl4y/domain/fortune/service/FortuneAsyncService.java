@@ -8,8 +8,6 @@ import com.repl4y.domain.fortune.dto.response.FortuneResult;
 import com.repl4y.domain.fortune.entity.Fortune;
 import com.repl4y.domain.fortune.prompt.PromptBuilder;
 import com.repl4y.domain.fortune.sse.FortuneEmitterRegistry;
-import com.repl4y.domain.lastfm.service.LastFmService;
-import com.repl4y.domain.youtube.service.YouTubeService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -17,13 +15,13 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.*;
+import java.util.regex.Pattern;
 
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class FortuneAsyncService {
-
-    private static final String PENDING_SUFFIX = ":pending";
 
     private final ClaudeClient claudeClient;
     private final PromptBuilder promptBuilder;
@@ -31,9 +29,10 @@ public class FortuneAsyncService {
     private final StringRedisTemplate redisTemplate;
     private final ObjectMapper objectMapper;
     private final FortuneEmitterRegistry emitterRegistry;
-    private final LastFmService lastFmService;
-    private final YouTubeService youTubeService;
     private final FortuneCacheService fortuneCacheService;
+    private final MusicRecommendationService musicRecommendationService;
+
+    private static final String PENDING_SUFFIX = ":pending";
 
     // Claude API 호출 + 저장 + SSE push
     @Async("fortuneTaskExecutor")
@@ -46,29 +45,13 @@ public class FortuneAsyncService {
             String userPrompt = promptBuilder.buildUserPrompt(request);
             FortuneResult result = claudeClient.call(systemPrompt, userPrompt);
 
-            // Last.fm 곡 검색
-            String track = null;
-            String videoUrl = null;
-            String videoId = null;
+            // Last.fm 장르별 곡 검색 + YouTube
+            List<FortuneResponse.TrackItem> tracks = List.of();
             if (result.getMusic() != null) {
-                track = lastFmService.pickRandomTrack(
-                        result.getMusic().getMoodEn(),
-                        result.getMusic().getGenres().stream()
-                                .map(FortuneResult.Genre::getEn)
-                                .toList()
-                );
+                tracks = musicRecommendationService.recommend(result.getMusic().getGenres());
             }
 
-            // YouTube 영상 검색 — 실패해도 나머지 결과는 정상 반환
-            try {
-                YouTubeService.VideoResult videoResult = youTubeService.getVideo(track);
-                videoUrl = videoResult != null ? videoResult.getVideoUrl() : null;
-                videoId  = videoResult != null ? videoResult.getVideoId()  : null;
-            } catch (Exception e) {
-                log.warn("YouTube 검색 실패. track={}, error={}", track, e.getMessage());
-            }
-
-            FortuneResponse response = FortuneResponse.of(result, "CLAUDE", track, videoUrl, videoId);
+            FortuneResponse response = FortuneResponse.of(result, "CLAUDE", tracks);
             String resultJson = serialize(response);
 
             // DB 저장
