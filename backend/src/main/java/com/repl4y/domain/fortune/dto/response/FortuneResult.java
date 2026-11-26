@@ -28,7 +28,6 @@ public class FortuneResult {
     @Getter @Builder @NoArgsConstructor @AllArgsConstructor @JsonIgnoreProperties(ignoreUnknown = true)
     public static class Music {
         private List<Genre> genres;
-        private String energyKo;
     }
 
     @Getter @Builder @NoArgsConstructor @AllArgsConstructor @JsonIgnoreProperties(ignoreUnknown = true)

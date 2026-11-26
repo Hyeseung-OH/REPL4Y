@@ -19,6 +19,7 @@ public class YouTubeSearchResponse {
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class Item {
         private Id id;
+        private Snippet snippet;
 
         @Getter
         @NoArgsConstructor
@@ -26,6 +27,14 @@ public class YouTubeSearchResponse {
         public static class Id {
             @JsonProperty("videoId")
             private String videoId;
+        }
+
+        @Getter
+        @NoArgsConstructor
+        @JsonIgnoreProperties(ignoreUnknown = true)
+        public static class Snippet {
+            private String title;
+            private String channelTitle;
         }
     }
 }

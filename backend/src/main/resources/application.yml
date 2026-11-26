@@ -67,10 +67,19 @@ lastfm:
   api:
     key: ${LASTFM_API_KEY}
     base-url: https://ws.audioscrobbler.com
-  k-prefix-tags:
-    - r&b
-    - indie
-    - hip-hop
+  korean-tag-mappings:
+    "[r&b]":
+      - krnb
+      - korean rnb
+    "[hip-hop]":
+      - khiphop
+      - korean rap
+      - korean hip-hop
+    "[indie]":
+      - korean indie
+      - k-indie
+    "[pop]":
+      - k-pop
 
 youtube:
   api:

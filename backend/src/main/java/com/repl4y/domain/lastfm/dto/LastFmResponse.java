@@ -5,7 +5,6 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-import javax.sound.midi.Track;
 import java.util.List;
 
 @Getter
@@ -19,7 +18,6 @@ public class LastFmResponse {
     @NoArgsConstructor
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class Tracks {
-
         @JsonProperty("track")
         private List<Track> track;
     }

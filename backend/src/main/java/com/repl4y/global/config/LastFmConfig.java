@@ -4,19 +4,41 @@ import lombok.Getter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.ConstructorBinding;
 
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 @Getter
 @ConfigurationProperties("lastfm")
 public class LastFmConfig {
 
     private final Api api;
-    private final List<String> kPrefixTags;
+    private final Map<String, List<String>> koreanTagMappings;
 
     @ConstructorBinding
-    public LastFmConfig(Api api, List<String> kPrefixTags) {
+    public LastFmConfig(
+            Api api,
+            Map<String, List<String>> koreanTagMappings) {
         this.api = api;
-        this.kPrefixTags = kPrefixTags != null ? kPrefixTags : List.of();
+        this.koreanTagMappings = immutableMappings(koreanTagMappings);
+    }
+
+    private static Map<String, List<String>> immutableMappings(
+            Map<String, List<String>> mappings
+    ) {
+        if (mappings == null || mappings.isEmpty()) {
+            return Map.of();
+        }
+
+        Map<String, List<String>> copied = new LinkedHashMap<>();
+
+        mappings.forEach((genre, tags) -> copied.put(
+                genre,
+                tags == null ? List.of() : List.copyOf(tags)
+        ));
+
+        return Collections.unmodifiableMap(copied);
     }
 
     @Getter
