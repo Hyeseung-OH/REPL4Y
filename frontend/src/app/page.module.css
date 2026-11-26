@@ -1,0 +1,277 @@
+.landing {
+  position: relative;
+  min-height: 100svh;
+  overflow: hidden;
+  background: var(--background);
+  color: var(--foreground);
+  --landing-red: #c24d36;
+  --landing-shadow: #ddd8ce;
+}
+
+.landing::before {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  content: "";
+  background-image:
+    radial-gradient(rgba(29, 28, 28, 0.19) 0.8px, transparent 0.8px),
+    radial-gradient(circle at 18% 74%, rgba(194, 77, 54, 0.08), transparent 34%),
+    linear-gradient(
+      120deg,
+      rgba(29, 28, 28, 0.065),
+      transparent 28%,
+      rgba(255, 255, 255, 0.42) 52%,
+      transparent 78%
+    );
+  background-position:
+    0 0,
+    center;
+  background-size:
+    5px 5px,
+    100% 100%;
+  opacity: 0.44;
+}
+
+.hint {
+  position: absolute;
+  top: clamp(59svh, 61svh, 63svh);
+  left: 50%;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  transform: translateX(-50%);
+  color: rgba(29, 28, 28, 0.58);
+  font-weight: 800;
+  text-align: center;
+  white-space: nowrap;
+  user-select: none;
+  transition:
+    opacity 0.28s ease,
+    visibility 0.28s ease;
+  animation: hintFloat 3.8s ease-in-out infinite alternate;
+}
+
+.hintPrimary {
+  font-size: clamp(12px, 1.1vw, 16px);
+  letter-spacing: 0.18em;
+  line-height: 1;
+  text-shadow:
+    0.08em 0.08em 0 rgba(221, 216, 206, 0.75),
+    -0.04em 0.06em 0 rgba(194, 77, 54, 0.12);
+}
+
+.hintSecondary {
+  color: rgba(29, 28, 28, 0.38);
+  font-size: clamp(9px, 0.75vw, 11px);
+  letter-spacing: 0.16em;
+  line-height: 1;
+  text-shadow: 0.08em 0.08em 0 rgba(221, 216, 206, 0.5);
+}
+
+.hintHidden {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.afterDropCue {
+  position: absolute;
+  bottom: clamp(22px, 4.8svh, 48px);
+  left: 50%;
+  z-index: 12;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  min-width: min(360px, calc(100vw - 48px));
+  pointer-events: none;
+  user-select: none;
+  opacity: 0;
+  transform: translateX(-50%) translateY(4px);
+  animation: afterDropHintIn 360ms ease 2s forwards;
+}
+
+.afterDropLine {
+  width: min(280px, 62vw);
+  height: 2px;
+  background:
+    linear-gradient(
+      90deg,
+      transparent,
+      rgba(194, 77, 54, 0.08) 8%,
+      rgba(194, 77, 54, 0.82) 48%,
+      rgba(29, 28, 28, 0.38) 52%,
+      rgba(194, 77, 54, 0.08) 92%,
+      transparent
+    );
+}
+
+.afterDropHint {
+  margin: 0;
+  color: rgba(29, 28, 28, 0.46);
+  font-size: clamp(10px, 0.82vw, 12px);
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+  text-shadow: 0.08em 0.08em 0 rgba(221, 216, 206, 0.55);
+}
+
+.afterDropStamp {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  border: 1px solid rgba(194, 77, 54, 0.48);
+  color: var(--landing-red);
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  line-height: 1;
+  padding: 0 10px;
+  transform: rotate(-2.5deg);
+}
+
+.signature {
+  position: absolute;
+  top: clamp(22px, 4.8svh, 56px);
+  right: clamp(18px, 3.2vw, 48px);
+  z-index: 1;
+  color: rgba(29, 28, 28, 0.5);
+  font-size: clamp(11px, 0.88vw, 13px);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  text-align: right;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.wordmark {
+  position: absolute;
+  top: 33.333svh;
+  left: 50%;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 118vw;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-kiwi-soda);
+  font-size: clamp(124px, 22.4vw, 380px);
+  font-weight: 400;
+  line-height: 0.72;
+  letter-spacing: -0.105em;
+  white-space: nowrap;
+  user-select: none;
+  text-shadow:
+    0.018em 0.018em 0 var(--landing-shadow),
+    0.034em 0.034em 0 rgba(194, 77, 54, 0.18),
+    -0.01em 0.025em 0 rgba(29, 28, 28, 0.14);
+  animation: wordDrift 9s ease-in-out infinite alternate;
+}
+
+.letter {
+  display: inline-block;
+  flex: 0 0 auto;
+  transform-origin: 50% 54%;
+}
+
+.letter:nth-child(1) {
+  --letter-transform: translateY(0.06em) rotate(-4deg) scaleX(1.08);
+  animation-delay: -0.2s;
+}
+
+.letter:nth-child(2) {
+  --letter-transform: translateY(-0.1em) rotate(3deg) scaleY(0.94);
+  animation-delay: -0.9s;
+}
+
+.letter:nth-child(3) {
+  --letter-transform: translateY(0.12em) rotate(-2deg) scaleX(0.96);
+  animation-delay: -1.5s;
+}
+
+.letter:nth-child(4) {
+  --letter-transform: translateY(-0.04em) rotate(5deg) scaleY(1.08);
+  animation-delay: -2.1s;
+}
+
+.letter:nth-child(5) {
+  --letter-transform: translateY(0.08em) rotate(-5deg) scaleX(1.04);
+  animation-delay: -2.8s;
+}
+
+.letter:nth-child(6) {
+  --letter-transform: translateY(-0.13em) rotate(2deg) scaleY(0.98);
+  animation-delay: -3.4s;
+}
+
+.letter:nth-child(7) {
+  --letter-transform: translateY(0.04em) rotate(7deg) scaleX(0.92);
+  animation-delay: -4s;
+}
+
+.letter {
+  animation: letterWave 4.8s ease-in-out infinite;
+  transform: var(--letter-transform);
+}
+
+@keyframes wordDrift {
+  from {
+    transform: translate(-50%, -50%) rotate(-1.2deg);
+  }
+
+  to {
+    transform: translate(-50%, -50%) rotate(1deg);
+  }
+}
+
+@keyframes letterWave {
+  0%,
+  100% {
+    transform: var(--letter-transform) translateY(0);
+  }
+
+  50% {
+    transform: var(--letter-transform) translateY(-0.08em);
+  }
+}
+
+@keyframes hintFloat {
+  from {
+    transform: translate(-50%, -0.28em);
+  }
+
+  to {
+    transform: translate(-50%, 0.58em);
+  }
+}
+
+@keyframes afterDropHintIn {
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wordmark,
+  .letter,
+  .hint,
+  .afterDropCue {
+    animation: none;
+  }
+
+  .afterDropCue {
+    opacity: 1;
+    transform: translateX(-50%);
+  }
+}
+
+@media (max-width: 640px) {
+  .wordmark {
+    width: 124vw;
+    font-size: 25vw;
+  }
+}
