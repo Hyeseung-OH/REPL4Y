@@ -120,8 +120,8 @@
 
 .bead {
   display: flex;
-  width: 20px;
-  height: 20px;
+  width: 23px;
+  height: 23px;
   align-items: center;
   justify-content: center;
   border: 2px solid var(--outline);
@@ -234,22 +234,6 @@
   height: 224px;
 }
 
-.toneInk {
-  fill: var(--ink);
-}
-
-.toneShade {
-  fill: var(--shade);
-}
-
-.toneLight {
-  fill: var(--light);
-}
-
-.toneAccent {
-  fill: var(--accent);
-}
-
 .hatchNote {
   font-size: 18px;
   text-align: center;
@@ -317,12 +301,13 @@
 
 /* Only the description scrolls; the device keeps its size. */
 .description {
-  min-height: 56px;
-  flex: 0 1 112px;
+  min-height: 50px;
+  flex: 0 1 100px;
   overflow-y: auto;
   overscroll-behavior: contain;
-  font-size: 18px;
-  line-height: 28px;
+  -webkit-font-smoothing: auto;
+  font-size: 15px;
+  line-height: 25px;
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
@@ -494,17 +479,6 @@
   transform: rotate(-6deg);
 }
 
-.star .stickerFill,
-.flower .stickerFill,
-.charmStar .stickerFill {
-  fill: #9c9ca4;
-}
-
-.heart .stickerFill,
-.bow .stickerFill {
-  fill: #2b2b30;
-}
-
 /* Pet animation */
 .bob {
   animation: bob 1.2s steps(1) infinite;
@@ -629,8 +603,8 @@
 
 @media (max-width: 359px) {
   .bead {
-    width: 16px;
-    height: 16px;
+    width: 19px;
+    height: 19px;
   }
 
   .controls {
@@ -744,10 +718,10 @@
   }
 
   .description {
-    height: 152px;
+    height: 150px;
     flex: none;
-    font-size: 24px;
-    line-height: 38px;
+    font-size: 18px;
+    line-height: 30px;
   }
 
   .description::-webkit-scrollbar {
@@ -945,7 +919,7 @@
   }
 
   .description {
-    height: 114px;
+    height: 120px;
   }
 
   .key {

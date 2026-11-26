@@ -1,7 +1,7 @@
 // Draws the share image (1080x1920) on a canvas and downloads it as a PNG.
 
 import type { ScreenPalette } from "./fortune-result";
-import { getSprite, getSticker, type PetKey, type SpritePaths, type StickerName } from "./pet-sprites";
+import { BEAD_TEXT, getSprite, getSticker, type PetKey, type SpritePaths, type StickerName } from "./pet-sprites";
 
 export type ShareTrack = {
   pet: PetKey;
@@ -136,8 +136,11 @@ function drawBody(ctx: CanvasRenderingContext2D) {
   const beadColors = ["#ffffff", "#b9b9bf", "#9c9ca4"];
   ctx.textAlign = "center";
   ctx.font = `700 18px ${PIXEL_FONT}`;
-  Array.from("POCKET").forEach((letter, index) => {
-    const x = 306 + index * 31;
+  const letters = Array.from(BEAD_TEXT);
+  // The row ends at the same right edge whatever the number of beads.
+  const left = 492 - letters.length * 31;
+  letters.forEach((letter, index) => {
+    const x = left + index * 31;
     const y = index % 2 ? 57 : 51;
     pixelRect(ctx, x, y, 28, 28, 3, OUTLINE);
     pixelRect(ctx, x + 3, y + 3, 22, 22, 2, beadColors[index % 3]);
@@ -232,7 +235,7 @@ export async function saveShareCard(card: ShareCard) {
   const sample = card.tracks.map((track) => `${track.mood}${track.genre}${track.title}${track.artist}`).join("");
   await Promise.all([
     document.fonts.load(`18px ${PIXEL_FONT}`, `나의 소리 친구 ${sample}`),
-    document.fonts.load(`700 18px ${PIXEL_FONT}`, `POCKET ${sample}`),
+    document.fonts.load(`700 18px ${PIXEL_FONT}`, `${BEAD_TEXT} ${sample}`),
     document.fonts.load(`40px ${BRAND_FONT}`, "REPL4Y"),
   ]);
 
