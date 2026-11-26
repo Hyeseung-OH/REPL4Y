@@ -281,6 +281,9 @@ draw.burst = function (s) {
   [[2, 8], [28, 6], [3, 20], [27, 19]].forEach(function (p) { art(s, p[0], p[1], ['.I.', 'III', '.I.']); });
 };
 
+// The letter beads on the device, the landing page and the share image.
+export const BEAD_TEXT = "MUSIC";
+
 export const PET_NAMES: Record<PetKey, string> = {
   dreamy: "몽환 해파리",
   calm: "식빵 고양이",
@@ -293,35 +296,31 @@ export const PET_NAMES: Record<PetKey, string> = {
   atmospheric: "고리 행성",
 };
 
-// The API returns free-form mood text, so match on word stems. Earlier rows win
-// ("bittersweet" must be read as sad before "sweet" is read as romantic).
-const MOOD_KEYWORDS: Array<[PetKey, RegExp]> = [
-  ["sad", /sad|melanchol|bittersweet|lonely|sorrow|wistful|gloom|blue|슬픈|슬픔|멜랑|쓸쓸|외로|우울|애잔/],
-  ["dreamy", /dream|ethereal|hazy|mystic|surreal|floating|몽환|꿈|신비/],
-  ["energetic", /energ|upbeat|power|dynamic|passion|intense|excit|vibrant|groov|fier|에너지|활기|역동|신나|신난|열정|강렬/],
-  ["romantic", /romantic|love|sensual|sweet|tender|로맨틱|낭만|사랑|설레|설렘|달콤|감미/],
-  ["bright", /bright|happy|joy|cheer|uplift|hope|optimis|sunny|playful|밝|행복|즐거|희망|경쾌|상쾌|유쾌/],
-  ["calm", /calm|peace|relax|chill|mellow|quiet|seren|soft|tranquil|차분|잔잔|평온|평화|고요|편안|여유/],
-  ["warm", /warm|nostalg|cozy|comfort|retro|sentimental|따뜻|따스|포근|향수|추억|그리운|그리움|아련/],
-  ["introspective", /introspect|reflect|thought|contemplat|deep|meditat|focus|내면|사색|성찰|깊|명상/],
-  ["atmospheric", /atmospher|ambient|cosmic|space|cinematic|spacious|분위기|우주|광활/],
-];
+// A random draw without repeats. The seed fixes the draw, so a result keeps its
+// characters after a reload and in the share image. Repeats only past all nine.
+export function pickPets(seed: string, count: number): PetKey[] {
+  // FNV-1a turns the seed text into the starting state of a mulberry32 generator.
+  let state = 2166136261;
 
-export function pickPet(moodEn?: string, moodKo?: string): PetKey {
-  // The English mood is the more consistent field, so it is checked first.
-  for (const mood of [moodEn, moodKo]) {
-    const match = mood && MOOD_KEYWORDS.find(([, pattern]) => pattern.test(mood.toLowerCase()));
-
-    if (match) {
-      return match[0];
-    }
+  for (let index = 0; index < seed.length; index += 1) {
+    state = Math.imul(state ^ seed.charCodeAt(index), 16777619);
   }
 
-  // Unknown moods still get a stable character.
-  const keys = Object.keys(PET_NAMES) as PetKey[];
-  const sum = Array.from(`${moodEn ?? ""}${moodKo ?? ""}`).reduce((total, char) => total + char.charCodeAt(0), 0);
+  const random = () => {
+    state = (state + 0x6d2b79f5) | 0;
+    let value = Math.imul(state ^ (state >>> 15), 1 | state);
+    value = (value + Math.imul(value ^ (value >>> 7), 61 | value)) ^ value;
+    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+  };
 
-  return keys[sum % keys.length];
+  const keys = Object.keys(PET_NAMES) as PetKey[];
+
+  for (let index = keys.length - 1; index > 0; index -= 1) {
+    const target = Math.floor(random() * (index + 1));
+    [keys[index], keys[target]] = [keys[target], keys[index]];
+  }
+
+  return Array.from({ length: count }, (_, index) => keys[index % keys.length]);
 }
 
 export function getSprite(key: SpriteKey, frame = 0): SpritePaths {

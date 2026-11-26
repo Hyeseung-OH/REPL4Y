@@ -81,9 +81,10 @@ export function getScreenPalette(hex: string) {
 
   return {
     accent: hex,
-    screen: mix(255, 0.74),
+    screen: mix(255, 0.5),
     ink: mix(0, 0.78),
-    shade: mix(255, 0.42),
+    // Lighter than the screen, so shaded parts of a character stand out from it.
+    shade: mix(255, 0.72),
     light: mix(255, 0.93),
   };
 }

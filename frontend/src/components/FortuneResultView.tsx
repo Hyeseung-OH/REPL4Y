@@ -9,15 +9,16 @@ import {
   type FortuneGenre,
   type FortuneResultPayload,
 } from "@/lib/fortune-result";
-import { getSprite, getSticker, PET_NAMES, pickPet, type SpritePaths, type StickerName } from "@/lib/pet-sprites";
+import { BEAD_TEXT, getSprite, PET_NAMES, pickPets, type StickerName } from "@/lib/pet-sprites";
 import { saveShareCard, type ShareTrack } from "@/lib/share-card";
+import { PixelPaths, Sticker } from "./PixelArt";
 import styles from "./FortuneResultView.module.css";
 
 const STORAGE_KEY = "repl4y_fortune_response";
 const HATCHED_STORAGE_KEY = "repl4y_hatched_tracks";
 const HATCHED_LIMIT = 60;
 const DEFAULT_ACCENT = "#2E6B4F";
-const BEADS = ["P", "O", "C", "K", "E", "T"];
+const BEADS = Array.from(BEAD_TEXT);
 const STICKERS: StickerName[] = ["star", "flower", "heart", "bow"];
 const GENRE_LABELS: Record<string, string> = {
   acoustic: "어쿠스틱",
@@ -155,6 +156,8 @@ function getEntries(payload: FortuneResultPayload, accent: string): Entry[] {
     ? paired
     : [{ genre: {}, track: payload.tracks?.[0] }];
 
+  const pets = pickPets(JSON.stringify([accent, pairs]), pairs.length);
+
   return pairs.map(({ genre, track: indexedTrack }, index) => {
     const { title, artist } = splitFallbackTrack(indexedTrack?.track);
     const videoId = indexedTrack?.videoId;
@@ -162,7 +165,7 @@ function getEntries(payload: FortuneResultPayload, accent: string): Entry[] {
     return {
       // Identifies this track of this result, so a new result starts from an egg again.
       id: [accent, index, genre.en ?? genre.ko, indexedTrack?.track].join("|"),
-      pet: pickPet(genre.moodEn, genre.moodKo),
+      pet: pets[index],
       genre: genre.ko?.trim() || getDisplayLabel(genre.en, GENRE_LABELS) || "음악",
       mood: genre.moodKo?.trim() || getDisplayLabel(genre.moodEn, MOOD_LABELS) || "",
       description: genre.description?.trim(),
@@ -178,29 +181,6 @@ function getToday() {
   const pad = (value: number) => String(value).padStart(2, "0");
 
   return `${now.getFullYear()}.${pad(now.getMonth() + 1)}.${pad(now.getDate())}`;
-}
-
-function PixelPaths({ paths }: { paths: SpritePaths }) {
-  return (
-    <>
-      <path className={styles.toneShade} d={paths.S} />
-      <path className={styles.toneLight} d={paths.L} />
-      <path className={styles.toneAccent} d={paths.A} />
-      <path className={styles.toneInk} d={paths.I} />
-    </>
-  );
-}
-
-function Sticker({ name, className }: { name: StickerName; className: string }) {
-  const paths = getSticker(name);
-
-  return (
-    <svg className={`${styles.sticker} ${className}`} viewBox="0 0 15 15" shapeRendering="crispEdges" aria-hidden="true">
-      <path fill="#fff" d={paths.L} />
-      <path className={styles.stickerFill} d={paths.A} />
-      <path fill="#17171a" d={paths.I} />
-    </svg>
-  );
 }
 
 function ArrowIcon({ direction }: { direction: "previous" | "next" }) {
@@ -320,7 +300,7 @@ export default function FortuneResultView() {
           <div className={styles.shell}>
             <header className={styles.header}>
               <span className={styles.brand}>REPL4Y</span>
-              <span className={styles.beads} role="img" aria-label="POCKET">
+              <span className={styles.beads} role="img" aria-label={BEAD_TEXT}>
                 {BEADS.map((bead, index) => (
                   <span className={styles.bead} key={`${bead}-${index}`} aria-hidden="true">
                     {bead}
@@ -441,13 +421,13 @@ export default function FortuneResultView() {
         </div>
 
         {STICKERS.map((name) => (
-          <Sticker name={name} className={styles[name]} key={name} />
+          <Sticker name={name} className={`${styles.sticker} ${styles[name]}`} key={name} />
         ))}
         <div className={styles.charm} aria-hidden="true">
           {[0, 1, 2, 3, 4, 5].map((bead) => (
             <span key={bead} />
           ))}
-          <Sticker name="star" className={styles.charmStar} />
+          <Sticker name="star" className={`${styles.sticker} ${styles.charmStar}`} />
         </div>
       </div>
 

@@ -16,73 +16,48 @@
   padding: 0;
   background: transparent;
   cursor: grab;
-  filter: drop-shadow(0 18px 18px rgba(29, 28, 28, 0.16));
+  filter: drop-shadow(0 18px 18px rgba(0, 0, 0, 0.45));
   transform: translate(-50%, -50%) rotate(var(--rotate));
   transform-origin: center;
   touch-action: none;
 }
 
+/* A white pixel key hidden among the covers */
 .startType {
   position: absolute;
   left: var(--x);
   top: var(--y);
   display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #c24d36;
-  font-family: var(--font-kiwi-soda);
-  font-weight: 400;
-  line-height: 0.72;
-  letter-spacing: -0.18em;
-  text-shadow:
-    0.02em 0.02em 0 #e0bc58,
-    0 16px 18px rgba(29, 28, 28, 0.14);
-  transform: translate(-50%, -50%) rotate(var(--rotate));
-  transform-origin: center;
-  user-select: none;
   border: 0;
   padding: 0;
   background: transparent;
+  line-height: 1;
+  transform: translate(-50%, -50%) rotate(var(--rotate));
+  transform-origin: center;
+  user-select: none;
   cursor: pointer;
 }
 
-.startLetter {
-  display: inline-block;
-  flex: 0 0 auto;
-  transform-origin: 50% 54%;
+.startKey {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.5em 0.7em;
+  border: 4px solid #17171a;
+  background: #fff;
+  box-shadow:
+    inset 0 -0.18em 0 rgba(0, 0, 0, 0.22),
+    0.2em 0.2em 0 #46464e;
+  color: #17171a;
+  font-family: "Galmuri", var(--font-pretendard);
+  font-size: 0.38em;
+  font-weight: 700;
 }
 
-.startLetter:nth-child(1) {
-  font-family: var(--font-pretendard);
-  font-weight: 950;
-  margin-right: 0;
-  transform: translateY(-0.02em) rotate(-6deg) scale(0.3, 0.4);
-}
-
-.startLetter:nth-child(2) {
-  transform: translateY(0.04em) rotate(-5deg) scale(1.18, 1.1);
-}
-
-.startLetter:nth-child(3) {
-  margin-left: -0.04em;
-  transform: translateY(0.08em) rotate(4deg) scale(0.74, 0.78);
-}
-
-.startLetter:nth-child(4) {
-  margin-left: -0.04em;
-  transform: translateY(0.08em) rotate(-3deg) scale(0.78, 0.8);
-}
-
-.startLetter:nth-child(5) {
-  transform: translateY(-0.04em) rotate(6deg) scale(1.14, 1.08);
-}
-
-.startLetter:nth-child(6) {
-  transform: translateY(0.06em) rotate(-4deg) scale(1.12, 1.08);
-}
-
-.startLetter:nth-child(7) {
-  transform: translateY(-0.1em) rotate(8deg) scaleX(0.92);
+.startArrow {
+  width: 0.5em;
+  height: 0.875em;
+  fill: currentColor;
 }
 
 .falling {
@@ -95,10 +70,10 @@
   user-select: none;
 }
 
-.dragging {
+.item.dragging {
   animation: none;
   cursor: grabbing;
-  filter: drop-shadow(0 28px 24px rgba(29, 28, 28, 0.24));
+  filter: drop-shadow(0 28px 24px rgba(0, 0, 0, 0.55));
 }
 
 @keyframes imageFall {

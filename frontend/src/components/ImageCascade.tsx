@@ -37,8 +37,6 @@ const imageStack = [
   "/images/CD_3.png",
 ];
 
-const startLetters = [">", "S", "T", "A", "R", "T", "!"];
-
 const randomBetween = (min: number, max: number) =>
   Math.random() * (max - min) + min;
 
@@ -232,11 +230,12 @@ export default function ImageCascade({ onDrop, onStart }: ImageCascadeProps) {
               type="button"
               aria-label="START"
             >
-              {startLetters.map((letter, index) => (
-                <span className={styles.startLetter} key={`${letter}-${index}`}>
-                  {letter}
-                </span>
-              ))}
+              <span className={styles.startKey}>
+                <svg className={styles.startArrow} viewBox="0 0 4 7" shapeRendering="crispEdges" aria-hidden="true">
+                  <path d="M0 0h1v7H0zM1 1h1v5H1zM2 2h1v3H2zM3 3h1v1H3z" />
+                </svg>
+                START
+              </span>
             </button>
           );
         }
