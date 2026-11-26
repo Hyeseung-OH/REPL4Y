@@ -7,6 +7,8 @@ import com.repl4y.domain.youtube.dto.YouTubeSearchResponse;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 class YouTubeServiceTest {
@@ -108,6 +110,95 @@ class YouTubeServiceTest {
         YouTubeService.VideoResult result = service.getVideo((String) null);
 
         assertThat(result).isNull();
+    }
+
+    @Test
+    @DisplayName("제목과 채널명의 HTML 표기를 되돌려 비교한다")
+    void getVideo_unescapesHtmlEntities() throws Exception {
+        String json = """
+                {
+                  "items": [
+                    { "id": {"videoId": "AMP111"}, "snippet": {"title": "Don&#39;t Stop &amp; Go", "channelTitle": "Simon &amp; Garfunkel - Topic"} }
+                  ]
+                }
+                """;
+
+        YouTubeService service = createService(json);
+
+        YouTubeService.VideoResult result = service.getVideo(
+                new TrackCandidate("Simon & Garfunkel", "Don't Stop & Go", "folk")
+        );
+
+        assertThat(result).isNotNull();
+        assertThat(result.getVideoId()).isEqualTo("AMP111");
+    }
+
+    @Test
+    @DisplayName("영상 제목에 피처링과 (K) 표기가 다르거나 없어도 선택한다")
+    void getVideo_ignoresFeatureAndVersionMarks() throws Exception {
+        for (String title : List.of(
+                "Jay Park - All I Wanna Do (Feat. Hoody, Loco) Official MV",
+                "Jay Park - All I Wanna Do (Feat. Hoody &amp; Loco)",
+                "Jay Park - All I Wanna Do MV"
+        )) {
+            YouTubeService service = createService("""
+                    {"items": [{ "id": {"videoId": "JAY111"}, "snippet": {"title": "%s", "channelTitle": "Jay Park"} }]}
+                    """.formatted(title));
+
+            for (String track : List.of(
+                    "ALL I WANNA DO (K) (feat. Hoody & Loco)",
+                    "All I Wanna Do [ft. Hoody]",
+                    "All I Wanna Do feat. Hoody & Loco"
+            )) {
+                assertThat(service.getVideo(new TrackCandidate("Jay Park", track, "krnb")))
+                        .as("%s / %s", title, track)
+                        .isNotNull();
+            }
+        }
+    }
+
+    @Test
+    @DisplayName("곡명 전체가 일치하는 영상이 있으면 채널 점수가 높은 부분 일치보다 먼저 선택한다")
+    void getVideo_prefersFullTitleMatch() throws Exception {
+        String json = """
+                {
+                  "items": [
+                    { "id": {"videoId": "PART111"}, "snippet": {"title": "All I Wanna Do", "channelTitle": "Jay Park - Topic"} },
+                    { "id": {"videoId": "FULL111"}, "snippet": {"title": "Jay Park - All I Wanna Do (K) (feat. Hoody &amp; Loco)", "channelTitle": "1theK"} }
+                  ]
+                }
+                """;
+
+        YouTubeService service = createService(json);
+
+        YouTubeService.VideoResult result = service.getVideo(
+                new TrackCandidate("Jay Park", "ALL I WANNA DO (K) (feat. Hoody & Loco)", "krnb")
+        );
+
+        assertThat(result).isNotNull();
+        assertThat(result.getVideoId()).isEqualTo("FULL111");
+    }
+
+    @Test
+    @DisplayName("피처링 표기를 빼도 곡명이 다르거나 곡명의 다른 괄호가 빠진 영상은 선택하지 않는다")
+    void getVideo_keepsRejectingDifferentSongs() throws Exception {
+        String json = """
+                {
+                  "items": [
+                    { "id": {"videoId": "OTHER11"}, "snippet": {"title": "Jay Park - All I Wanna Be (feat. Hoody)", "channelTitle": "Jay Park"} },
+                    { "id": {"videoId": "OTHER22"}, "snippet": {"title": "Jay Park - Me Like Yuh", "channelTitle": "Jay Park"} }
+                  ]
+                }
+                """;
+
+        YouTubeService service = createService(json);
+
+        assertThat(service.getVideo(
+                new TrackCandidate("Jay Park", "ALL I WANNA DO (K) (feat. Hoody & Loco)", "krnb")
+        )).isNull();
+        assertThat(service.getVideo(
+                new TrackCandidate("Jay Park", "Me Like Yuh (Japanese Ver.)", "krnb")
+        )).isNull();
     }
 
     private YouTubeService createService(String json) throws Exception {
