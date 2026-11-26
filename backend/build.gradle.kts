@@ -54,5 +54,9 @@ dependencies {
 }
 
 tasks.withType<Test> {
-    useJUnitPlatform()
+    useJUnitPlatform {
+        if (!project.hasProperty("includeExternalApiTests")) {
+            excludeTags("external-api")
+        }
+    }
 }

@@ -16,12 +16,14 @@ import org.springframework.test.context.ActiveProfiles;
 
 import java.util.List;
 import java.util.concurrent.TimeUnit;
+import org.junit.jupiter.api.Tag;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 @Slf4j
 @SpringBootTest
 @ActiveProfiles("local")
+@Tag("external-api")
 class FortuneIntegrationTest {
 
     @Autowired FortuneService fortuneService;
@@ -83,7 +85,7 @@ class FortuneIntegrationTest {
     @Test
     @DisplayName("YouTube - track null 입력 시 null 반환")
     void youtube_getVideoUrl_nullInput() {
-        YouTubeService.VideoResult result = youTubeService.getVideo(null);
+        YouTubeService.VideoResult result = youTubeService.getVideo((String)null);
         assertThat(result).isNull();
     }
 
