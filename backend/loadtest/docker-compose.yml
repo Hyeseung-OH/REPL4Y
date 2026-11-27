@@ -12,3 +12,5 @@ services:
       - --container-threads=50
       - --async-response-enabled=true
       - --async-response-threads=50
+      # 기본 유휴 제한에 걸리면 30초 지연 응답이 중간에 끊긴다
+      - --jetty-idle-timeout=120000
