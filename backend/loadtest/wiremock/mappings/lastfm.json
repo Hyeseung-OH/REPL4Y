@@ -1,0 +1,23 @@
+{
+  "request": {
+    "method": "GET",
+    "urlPath": "/2.0/",
+    "queryParameters": { "method": { "equalTo": "tag.getTopTracks" } }
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "tracks": {
+        "track": [
+          { "name": "Stub Song 01", "artist": { "name": "Stub Artist 01" } },
+          { "name": "Stub Song 02", "artist": { "name": "Stub Artist 02" } },
+          { "name": "Stub Song 03", "artist": { "name": "Stub Artist 03" } },
+          { "name": "Stub Song 04", "artist": { "name": "Stub Artist 04" } },
+          { "name": "Stub Song 05", "artist": { "name": "Stub Artist 05" } }
+        ]
+      }
+    },
+    "fixedDelayMilliseconds": 200
+  }
+}
