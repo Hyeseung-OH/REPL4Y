@@ -53,6 +53,8 @@ dependencies {
     testAnnotationProcessor("org.projectlombok:lombok")
 }
 
+// external-api 태그의 테스트는 평소 실행에서 제외된다.
+// -PincludeExternalApiTests를 --tests 없이 실행하면 외부 API를 실제로 호출해 비용이 발생한다.
 tasks.withType<Test> {
     useJUnitPlatform {
         if (!project.hasProperty("includeExternalApiTests")) {
