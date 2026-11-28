@@ -5,17 +5,21 @@ import com.repl4y.domain.fortune.controller.FortuneController;
 import com.repl4y.domain.fortune.dto.response.FortuneResponse;
 import com.repl4y.domain.fortune.service.FortuneService;
 import com.repl4y.global.config.AppConfig;
+import jakarta.servlet.AsyncEvent;
+import jakarta.servlet.AsyncListener;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
+import org.springframework.mock.web.MockAsyncContext;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -24,8 +28,10 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.asyncDispatch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.request;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 class FortuneEmitterRegistryTest {
 
@@ -132,6 +138,27 @@ class FortuneEmitterRegistryTest {
         assertThat(received).isTrue();
         assertThat(asyncResult).isNull();   // 오류로 종료되면 예외 객체가 담긴다
         assertThat(stream.getResponse().getContentAsString()).containsOnlyOnce("event:result");
+    }
+
+    @Test
+    @DisplayName("SSE가 타임아웃되면 200 응답으로 error 이벤트를 보낸다")
+    void stream_sendsErrorEventOnTimeout() throws Exception {
+        MvcResult stream = openStream();
+
+        // 서블릿 컨테이너가 타임아웃 때 하는 것처럼 리스너를 호출한다
+        MockAsyncContext asyncContext = (MockAsyncContext) stream.getRequest().getAsyncContext();
+        for (AsyncListener listener : asyncContext.getListeners()) {
+            listener.onTimeout(new AsyncEvent(asyncContext));
+        }
+        stream.getAsyncResult(WAIT_MS);
+
+        MvcResult response = mockMvc.perform(asyncDispatch(stream))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        assertThat(response.getResponse().getContentType()).startsWith("text/event-stream");
+        assertThat(response.getResponse().getContentAsString(StandardCharsets.UTF_8))
+                .isEqualTo("event:error\ndata:분석 시간이 초과되었습니다. 다시 시도해 주세요.\n\n");
     }
 
     private void occupy(int tasks) {
