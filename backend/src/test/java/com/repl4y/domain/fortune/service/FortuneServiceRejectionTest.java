@@ -5,7 +5,7 @@ import com.repl4y.domain.fortune.dto.request.FortuneRequest;
 import com.repl4y.domain.fortune.dto.response.FortuneResult;
 import com.repl4y.domain.fortune.prompt.PromptBuilder;
 import com.repl4y.domain.fortune.repository.FortuneRepository;
-import com.repl4y.domain.fortune.sse.FortuneEmitterRegistry;
+import com.repl4y.domain.fortune.sse.FortuneSsePublisher;
 import com.repl4y.global.config.AppConfig;
 import com.repl4y.global.config.ClaudeConfig;
 import com.repl4y.global.config.LastFmConfig;
@@ -70,7 +70,7 @@ class FortuneServiceRejectionTest {
     @MockitoBean
     private FortuneCacheService fortuneCacheService;
     @MockitoBean
-    private FortuneEmitterRegistry emitterRegistry;
+    private FortuneSsePublisher ssePublisher;
     @MockitoBean
     private MusicRecommendationService musicRecommendationService;
 
