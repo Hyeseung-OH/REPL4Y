@@ -2,3 +2,4 @@
 *.bat text eol=crlf
 *.jar binary
 /loadtest/multi/run.sh text eol=lf
+/loadtest/multi/run-outage.sh text eol=lf
