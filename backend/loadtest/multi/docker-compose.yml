@@ -1,0 +1,80 @@
+# 2단계: 앱 2대 + Nginx. 로컬 DB·Redis를 쓰지 않고, 외부 API는 컨테이너 안의 WireMock으로 보낸다.
+# 실행은 run.sh
+name: repl4y-multi
+
+x-app: &app
+  image: repl4y-multi-app
+  # .env는 넣지 않는다. API 키는 loadtest 프로파일의 stub-key를 쓴다.
+  environment:
+    TZ: Asia/Seoul
+    SPRING_PROFILES_ACTIVE: loadtest
+    SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/repl4y_loadtest?serverTimezone=Asia/Seoul&characterEncoding=UTF-8
+    DB_USERNAME: root
+    DB_PASSWORD: loadtest
+    REDIS_HOST: redis
+    CLAUDE_API_BASEURL: http://wiremock:8080
+    LASTFM_API_BASEURL: http://wiremock:8080
+    YOUTUBE_API_BASEURL: http://wiremock:8080
+    FORTUNE_CACHE_SALT: loadtest
+    FORTUNE_SYSTEM_PROMPT: loadtest
+  healthcheck:
+    test: ["CMD", "curl", "-fs", "http://localhost:8080/actuator/health"]
+    interval: 3s
+    retries: 40
+
+services:
+  app1:
+    <<: *app
+    build:
+      context: ../../build/libs
+      dockerfile: ../../loadtest/multi/Dockerfile
+    depends_on:
+      mysql: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  app2:
+    <<: *app
+    pull_policy: never
+    # 두 대가 동시에 테이블을 만들지 않도록 app1 다음에 띄운다
+    depends_on:
+      app1: { condition: service_healthy }
+
+  nginx:
+    image: nginx:1.29.3@sha256:1beed3ca46acebe9d3fb62e9067f03d05d5bfa97a00f30938a0a3580563272ad
+    ports:
+      - "8180:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx/upstream-${UPSTREAM:-two}.conf:/etc/nginx/conf.d/upstream.conf:ro
+
+  redis:
+    image: redis:7.2-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 20
+
+  mysql:
+    image: mysql:8.4
+    environment:
+      TZ: Asia/Seoul
+      MYSQL_ROOT_PASSWORD: loadtest
+      MYSQL_DATABASE: repl4y_loadtest
+    healthcheck:
+      # 초기화 중의 임시 서버는 TCP를 받지 않으므로 127.0.0.1로 확인한다
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-ploadtest"]
+      interval: 3s
+      retries: 40
+
+  wiremock:
+    image: wiremock/wiremock:3.13.2
+    ports:
+      - "8189:8080"
+    volumes:
+      - ../wiremock/mappings:/home/wiremock/mappings:ro
+    command:
+      - --container-threads=50
+      - --async-response-enabled=true
+      - --async-response-threads=50
+      # 기본 유휴 제한에 걸리면 30초 지연 응답이 중간에 끊긴다
+      - --jetty-idle-timeout=120000

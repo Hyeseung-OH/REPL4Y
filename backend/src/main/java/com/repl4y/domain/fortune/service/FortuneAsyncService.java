@@ -7,7 +7,7 @@ import com.repl4y.domain.fortune.dto.response.FortuneResponse;
 import com.repl4y.domain.fortune.dto.response.FortuneResult;
 import com.repl4y.domain.fortune.entity.Fortune;
 import com.repl4y.domain.fortune.prompt.PromptBuilder;
-import com.repl4y.domain.fortune.sse.FortuneEmitterRegistry;
+import com.repl4y.domain.fortune.sse.FortuneSsePublisher;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -28,7 +28,7 @@ public class FortuneAsyncService {
     private final FortunePersistenceService fortunePersistenceService;
     private final StringRedisTemplate redisTemplate;
     private final ObjectMapper objectMapper;
-    private final FortuneEmitterRegistry emitterRegistry;
+    private final FortuneSsePublisher ssePublisher;
     private final FortuneCacheService fortuneCacheService;
     private final MusicRecommendationService musicRecommendationService;
 
@@ -72,10 +72,10 @@ public class FortuneAsyncService {
             log.info("비동기 분석 완료. elapsed={}ms, birthDate={}", elapsed, request.getUser().getBirthDate());
 
             // SSE push
-            emitterRegistry.sendResult(cacheKey, response);
+            ssePublisher.publishResult(cacheKey, response);
         } catch (Exception e) {
             log.error("비동기 분석 실패. cacheKey={}", cacheKey, e);
-            emitterRegistry.sendError(cacheKey, "분석 중 오류가 발생했습니다. 다시 시도해 주세요.");
+            ssePublisher.publishError(cacheKey, "분석 중 오류가 발생했습니다. 다시 시도해 주세요.");
 
         } finally {
             try { redisTemplate.delete(pendingKey); } catch (Exception ignored) {}

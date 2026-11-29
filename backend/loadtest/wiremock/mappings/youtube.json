@@ -1,0 +1,17 @@
+{
+  "request": { "method": "GET", "urlPath": "/youtube/v3/search" },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "items": [
+        {
+          "id": { "videoId": "stubVideo01" },
+          "snippet": { "title": "{{request.query.q}}", "channelTitle": "{{request.query.q}}" }
+        }
+      ]
+    },
+    "fixedDelayMilliseconds": 200,
+    "transformers": ["response-template"]
+  }
+}

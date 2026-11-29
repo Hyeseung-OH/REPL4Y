@@ -11,7 +11,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.context.request.async.AsyncRequestTimeoutException;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
+
+import java.nio.charset.StandardCharsets;
 
 @Slf4j
 @RestController
@@ -36,5 +39,13 @@ public class FortuneController {
     public SseEmitter stream(@PathVariable String hash) {
         log.info("SSE 연결. hash={}", hash);
         return emitterRegistry.register(hash);
+    }
+
+    // SSE 타임아웃. 여기서 처리하지 않으면 전역 처리의 500 JSON이 되어 클라이언트가 error 이벤트를 받지 못한다.
+    @ExceptionHandler(AsyncRequestTimeoutException.class)
+    public ResponseEntity<String> handleStreamTimeout() {
+        return ResponseEntity.ok()
+                .contentType(new MediaType(MediaType.TEXT_EVENT_STREAM, StandardCharsets.UTF_8))
+                .body("event:error\ndata:분석 시간이 초과되었습니다. 다시 시도해 주세요.\n\n");
     }
 }

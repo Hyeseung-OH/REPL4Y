@@ -3,12 +3,20 @@ package com.repl4y.domain.lastfm.service;
 import com.repl4y.global.config.LastFmConfig;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 
 import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+@ExtendWith(OutputCaptureExtension.class)
 class GenreTagResolverTest {
 
     private final GenreNormalizer genreNormalizer =
@@ -145,5 +153,66 @@ class GenreTagResolverTest {
                 "k-pop",
                 "pop"
         );
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "dreamy, dreamy",
+            "feel-good, feel-good",
+            "'  Dreamy  ', dreamy",
+            "dreamy_pop, dreamy pop",
+            "'late    night', late night",
+            "late night drive, late night drive",
+            "aaaaaaaaaa aaaaaaaaaa aaaaaaaa, aaaaaaaaaa aaaaaaaaaa aaaaaaaa"
+    })
+    @DisplayName("형식에 맞는 mood는 정규화해서 태그로 사용한다")
+    void resolve_keepsValidMood(String rawMood, String expected) {
+        assertThat(
+                genreTagResolver.resolve("Dream Pop", rawMood)
+        ).containsExactly(
+                "dream pop",
+                expected
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "몽환적",
+            "chill!",
+            "chill/dreamy",
+            "80s",
+            "very late night drive",
+            "late-night-drive-vibes",
+            "aaaaaaaaaa aaaaaaaaaa aaaaaaaaa"
+    })
+    @DisplayName("형식에 맞지 않는 mood는 태그에서 제외한다")
+    void resolve_excludesInvalidMood(String rawMood) {
+        assertThat(
+                genreTagResolver.resolve("Dream Pop", rawMood)
+        ).containsExactly(
+                "dream pop"
+        );
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = "   ")
+    @DisplayName("mood가 null이거나 비어 있으면 경고 없이 장르 태그만 반환한다")
+    void resolve_ignoresBlankMoodWithoutWarning(String rawMood, CapturedOutput output) {
+        assertThat(
+                genreTagResolver.resolve("Dream Pop", rawMood)
+        ).containsExactly(
+                "dream pop"
+        );
+
+        assertThat(output).doesNotContain("moodEn 형식 검증 실패");
+    }
+
+    @Test
+    @DisplayName("형식 검증에 실패하면 원본 값을 경고 로그에 남긴다")
+    void resolve_logsRawValueOfInvalidMood(CapturedOutput output) {
+        genreTagResolver.resolve("Dream Pop", "Chill_Vibes!");
+
+        assertThat(output).contains("moodEn 형식 검증 실패. moodEn=Chill_Vibes!");
     }
 }

@@ -1,0 +1,31 @@
+# 부하 테스트 전용. 외부 API는 로컬 WireMock(8089)으로 보낸다.
+spring:
+  output:
+    ansi:
+      enabled: never
+  datasource:
+    url: jdbc:mysql://localhost:3306/repl4y_loadtest?createDatabaseIfNotExist=true&serverTimezone=Asia/Seoul&characterEncoding=UTF-8
+  jpa:
+    hibernate:
+      ddl-auto: update
+  data:
+    redis:
+      database: 1
+
+claude:
+  api:
+    key: stub-key
+    base-url: http://localhost:8089
+
+lastfm:
+  api:
+    key: stub-key
+    base-url: http://localhost:8089
+
+youtube:
+  api:
+    key: stub-key
+    base-url: http://localhost:8089
+
+rate-limit:
+  max-requests: 100000

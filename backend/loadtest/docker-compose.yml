@@ -1,0 +1,16 @@
+name: repl4y-loadtest
+
+services:
+  wiremock:
+    image: wiremock/wiremock:3.13.2
+    container_name: repl4y-wiremock
+    ports:
+      - "8089:8080"
+    volumes:
+      - ./wiremock/mappings:/home/wiremock/mappings:ro
+    command:
+      - --container-threads=50
+      - --async-response-enabled=true
+      - --async-response-threads=50
+      # 기본 유휴 제한에 걸리면 30초 지연 응답이 중간에 끊긴다
+      - --jetty-idle-timeout=120000

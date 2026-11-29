@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.apache.hc.client5.http.config.RequestConfig;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
+import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManagerBuilder;
 import org.apache.hc.core5.util.Timeout;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -16,6 +17,9 @@ import java.util.concurrent.Executor;
 @Configuration
 @RequiredArgsConstructor
 public class AppConfig {
+
+    // 스레드 풀 최대 크기. 외부 API의 route당 커넥션 수도 같은 값으로 맞춘다.
+    private static final int MAX_POOL_SIZE = 10;
 
     private final ClaudeConfig claudeConfig;
     private final LastFmConfig lastFmConfig;
@@ -31,6 +35,9 @@ public class AppConfig {
 
         var httpClient = HttpClients.custom()
                 .setDefaultRequestConfig(requestConfig)
+                .setConnectionManager(PoolingHttpClientConnectionManagerBuilder.create()
+                        .setMaxConnPerRoute(MAX_POOL_SIZE)
+                        .build())
                 .build();
 
         HttpComponentsClientHttpRequestFactory factory =
@@ -57,6 +64,9 @@ public class AppConfig {
 
         var httpClient = HttpClients.custom()
                 .setDefaultRequestConfig(requestConfig)
+                .setConnectionManager(PoolingHttpClientConnectionManagerBuilder.create()
+                        .setMaxConnPerRoute(MAX_POOL_SIZE)
+                        .build())
                 .build();
 
         HttpComponentsClientHttpRequestFactory factory =
@@ -79,6 +89,9 @@ public class AppConfig {
 
         var httpClient = HttpClients.custom()
                 .setDefaultRequestConfig(requestConfig)
+                .setConnectionManager(PoolingHttpClientConnectionManagerBuilder.create()
+                        .setMaxConnPerRoute(MAX_POOL_SIZE)
+                        .build())
                 .build();
 
         HttpComponentsClientHttpRequestFactory factory =
@@ -103,7 +116,7 @@ public class AppConfig {
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
 
         executor.setCorePoolSize(5);
-        executor.setMaxPoolSize(10);
+        executor.setMaxPoolSize(MAX_POOL_SIZE);
         executor.setQueueCapacity(20);
         executor.setThreadNamePrefix("fortune-async-");
         executor.initialize();
