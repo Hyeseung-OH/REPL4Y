@@ -17,6 +17,7 @@ public enum ErrorCode {
 
     // ========== 서버 과부하 ==========
     SERVER_BUSY("SRV001", HttpStatus.TOO_MANY_REQUESTS, "현재 요청이 많아 처리할 수 없습니다. 잠시 후 다시 시도해 주세요."),
+    ANALYSIS_UNAVAILABLE("SRV002", HttpStatus.SERVICE_UNAVAILABLE, "지금은 새 분석을 시작할 수 없습니다. 잠시 후 다시 시도해 주세요."),
 
     // ========== Claude API 에러 ==========
     CLAUDE_API_ERROR("CLD001", HttpStatus.INTERNAL_SERVER_ERROR, "AI 분석 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요."),

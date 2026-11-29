@@ -2,6 +2,7 @@ package com.repl4y.domain.ratelimit.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataAccessException;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.RedisScript;
 import org.springframework.stereotype.Service;
@@ -42,16 +43,22 @@ public class RateLimitService {
         long now = System.currentTimeMillis();
         long windowStart = now - (windowSeconds * 1000);
 
-        Long allowed = redisTemplate.execute(
-                SLIDING_WINDOW_SCRIPT,
-                List.of(key),
-                String.valueOf(windowStart),
-                String.valueOf(maxRequests),
-                String.valueOf(now),                // score = 현재 ms
-                UUID.randomUUID().toString(),       // member = 고유값
-                String.valueOf(windowSeconds * 2)   // 키 만료, 메모리 누수 방지용
-        );
+        try {
+            Long allowed = redisTemplate.execute(
+                    SLIDING_WINDOW_SCRIPT,
+                    List.of(key),
+                    String.valueOf(windowStart),
+                    String.valueOf(maxRequests),
+                    String.valueOf(now),                // score = 현재 ms
+                    UUID.randomUUID().toString(),       // member = 고유값
+                    String.valueOf(windowSeconds * 2)   // 키 만료, 메모리 누수 방지용
+            );
 
-        return Long.valueOf(1L).equals(allowed);
+            return Long.valueOf(1L).equals(allowed);
+        } catch (DataAccessException e) {
+            // Redis 장애 때는 통과시킨다. 저장된 결과는 계속 제공하고, 비용이 드는 새 분석은 FortuneService가 막는다.
+            log.warn("Rate limit 확인 실패. 요청을 통과시킴. ip={}, error={}", clientIp, e.getMessage());
+            return true;
+        }
     }
 }
