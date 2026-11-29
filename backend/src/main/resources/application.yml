@@ -9,7 +9,7 @@ spring:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
       password: ${REDIS_PASSWORD:}
-      timeout: 3000ms
+      timeout: 500ms  # 장애 때 요청마다 3~4번 차례로 기다리므로 짧게 둔다
       lettuce:
         pool:
           max-active: 8
@@ -25,6 +25,7 @@ spring:
     hibernate:
       ddl-auto: validate
     show-sql: false
+    open-in-view: false  # 켜 두면 DB 커넥션을 응답이 끝날 때까지 잡아, Redis 대기가 커넥션 대기로 번진다
     properties:
       hibernate:
         dialect: org.hibernate.dialect.MySQLDialect
