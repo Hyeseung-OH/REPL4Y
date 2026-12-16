@@ -126,6 +126,9 @@ FORTUNE_SYSTEM_PROMPT=your-prompt
 ```
 Swagger UI: http://localhost:8080/swagger-ui.html
 
+`FORTUNE_SYSTEM_PROMPT`의 실제 프롬프트는 공개하지 않습니다.
+실행용 예시는 [docs/sample-prompt.md](docs/sample-prompt.md), 설계 요약은 [docs/prompt-design.md](docs/prompt-design.md)를 참고하세요.
+
 ### 3. 프론트엔드 실행
 ```bash
 cd frontend
